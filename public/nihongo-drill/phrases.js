@@ -156,32 +156,151 @@ const NIHONGO_PHRASE_PARTS = `
 `;
 
 /*
- * NIHONGO_NEW_WORDS: words found in the phrases that are not cards yet (PLAN.md decision 2).
- * Same line format as data.js:  japanese | english | topic | kind | verb group | word type
- * Each goes in the class of the phrase it first appears in. Once checked, they move into data.js
- * (tagged as "from a phrase"), and join Words review.
+ * NIHONGO_NEW_WORDS: words that are not cards yet (PLAN.md decision 2).
+ * Same line format as data.js, plus a tags column:  japanese | english | topic | kind | verb group | word type | tags
+ *   tags   phrase   found inside one of the book's phrases
+ *          added    NOT in the book: added to fill a template's slot (Sapporo lines, stations, numbers)
+ *          sapporo  Sapporo-specific (joins the Sapporo filter, like the ward names)
+ * Each goes in the class of the phrase it belongs to. Once checked, they move into data.js and join Words review.
  */
 const NIHONGO_NEW_WORDS = `
 @c1
-ひさしぶり|a long time (since last time)|greetings|w||adj-na
-にほんご|Japanese (language)|language|w||noun
-なん / なに|what|language|w||noun
-します|do; (with に) decide on, have|verbs|w|3|verb
-そう|so, that way|conversation|w||adverb
-めしあがります|eat, drink (honorific)|restaurant|w|1|verb
-できます|be done, be ready; can do|verbs|w|2|verb
+ひさしぶり|a long time (since last time)|greetings|w||adj-na|phrase
+にほんご|Japanese (language)|language|w||noun|phrase
+なん / なに|what|language|w||noun|phrase
+します|do; (with に) decide on, have|verbs|w|3|verb|phrase
+そう|so, that way|conversation|w||adverb|phrase
+めしあがります|eat, drink (honorific)|restaurant|w|1|verb|phrase
+できます|be done, be ready; can do|verbs|w|2|verb|phrase
 @c2
-しつれい|rude, impolite|conversation|w||adj-na
-すみます|live (in a place)|verbs|w|1|verb
-かいます|buy|verbs|w|1|verb
+しつれい|rude, impolite|conversation|w||adj-na|phrase
+すみます|live (in a place)|verbs|w|1|verb|phrase
+かいます|buy|verbs|w|1|verb|phrase
 @c3
-おちゃ|tea, green tea|drinks|w||noun
-いれます|make, pour (tea); put in|verbs|w|2|verb
+おちゃ|tea, green tea|drinks|w||noun|phrase
+いれます|make, pour (tea); put in|verbs|w|2|verb|phrase
+@c6
+いち|one (1)|counters|w||noun|added
+に|two (2)|counters|w||noun|added
+さん|three (3)|counters|w||noun|added
+よん|four (4)|counters|w||noun|added
+ご|five (5)|counters|w||noun|added
+ろく|six (6)|counters|w||noun|added
+なな|seven (7)|counters|w||noun|added
+はち|eight (8)|counters|w||noun|added
+きゅう|nine (9)|counters|w||noun|added
+じゅう|ten (10)|counters|w||noun|added
+なんぼく|Namboku (subway line)|travel|w||noun|added,sapporo
+とうざい|Tozai (subway line)|travel|w||noun|added,sapporo
+とうほう|Toho (subway line)|travel|w||noun|added,sapporo
+さっぽろ|Sapporo|travel|w||noun|added,sapporo
+あさぶ|Asabu (station)|travel|w||noun|added,sapporo
+まこまない|Makomanai (station)|travel|w||noun|added,sapporo
+みやのさわ|Miyanosawa (station)|travel|w||noun|added,sapporo
+しん·さっぽろ|Shin-Sapporo (station)|travel|w||noun|added,sapporo
+さかえまち|Sakaemachi (station)|travel|w||noun|added,sapporo
+ふくずみ|Fukuzumi (station)|travel|w||noun|added,sapporo
+しんちとせ·くうこう|New Chitose Airport|travel|w||noun|added,sapporo
 @c7
-おねがい|a request, a favour|conversation|w||noun
-あたためます|warm up, heat|verbs|w|2|verb
-つけます|attach, add|verbs|w|2|verb
-けっこう|fine; enough (no, thank you)|conversation|w||adj-na
-だいじょうぶ|all right, OK|conversation|w||adj-na
-タッチします|touch (a card on a reader)|verbs|w|3|verb
+おねがい|a request, a favour|conversation|w||noun|phrase
+あたためます|warm up, heat|verbs|w|2|verb|phrase
+つけます|attach, add|verbs|w|2|verb|phrase
+けっこう|fine; enough (no, thank you)|conversation|w||adj-na|phrase
+だいじょうぶ|all right, OK|conversation|w||adj-na|phrase
+タッチします|touch (a card on a reader)|verbs|w|3|verb|phrase
 `;
+
+/*
+ * NIHONGO_SLOTS: what may fill the ～ of a template phrase (PLAN.md decisions 4-5, build step 2).
+ * Written by Claude from the deck's own words: please check that every pairing makes sense.
+ *
+ * The template stays one card; each time it is shown, one filler is picked from its groups.
+ * Each template:
+ *   en       the English with {x} where the filler's English goes (replaces the card's "~" English)
+ *   groups   one or more sets of fillers. A group gives:
+ *     topics   every word card with one of these topics (counters, phrases and "how many?" words are skipped)
+ *     words    and/or these word cards, by id
+ *     not      minus these
+ *     en       optional: this group's own English pattern
+ *     parts    optional: change a part's gloss and link for this group, by the part's text
+ *              ("で": ["with (paying by)", "de-means"])
+ *     after    optional: a part added straight after the filler (e.g. く after a ward name)
+ *     whole    optional: the filler is the whole phrase, not just the ～ (the age cards already end in さい)
+ *   say      the filler's English in this template, where the card's own English doesn't read well
+ *
+ * Fillers can be deck cards or new words (NIHONGO_NEW_WORDS), by id. The filled phrase keeps the book's
+ * spacing (カレーに します).
+ * ～じん has no fillers: the book has no country names. It stays as written (a to-do for later scans).
+ * ～せん, ～ばんせん and ～いき are filled with words that are NOT from the book (tagged "added").
+ */
+const NIHONGO_SLOTS = {
+  'c1:～に します': {
+    en: "I'll have {x}",
+    groups: [
+      {topics: ['food', 'drinks']},
+      {words: ['c1:セット', 'c1:たんぴん']},
+    ],
+    say: {'c1:セット': 'the set', 'c1:たんぴん': 'it on its own (not the set)', 'c1:なまビール': 'a draft beer',
+          'c7:こんぶ': 'kelp (rice ball)', 'c7:たらこ': 'cod roe (rice ball)', 'c7:うめ': 'plum (rice ball)',
+          'c7:おにぎり': 'a rice ball', 'c7:チョコレートケーキ': 'the chocolate cake', 'c7:チーズケーキ': 'the cheesecake'},
+  },
+  'c1:～ください': {
+    en: '{x}, please',
+    groups: [
+      {topics: ['food', 'drinks']},
+      {words: ['c1:セット', 'c7:スプーン', 'c7:はし']},
+      {words: ['n1:ひとつ', 'n1:ふたつ', 'n1:みっつ', 'n1:よっつ', 'n1:いつつ']},
+    ],
+    say: {'c1:セット': 'the set', 'c1:なまビール': 'a draft beer', 'c7:スプーン': 'a spoon', 'c7:おにぎり': 'a rice ball',
+          'n1:ひとつ': 'one', 'n1:ふたつ': 'two', 'n1:みっつ': 'three', 'n1:よっつ': 'four', 'n1:いつつ': 'five'},
+  },
+  'c2:～に すんでいます': {
+    en: 'I live in {x}',
+    groups: [
+      {words: ['c1:ちゅうおう', 'c1:きた', 'c1:ひがし', 'c1:しろいし', 'c1:あつべつ', 'c1:とよひら', 'c1:きよた',
+               'c1:みなみ', 'c1:にし', 'c1:ていね'],
+       after: 'く | ward | n | c1:く', en: 'I live in {x} ward'},
+      {words: ['c2:アパート', 'c2:マンション', 'c2:いっこだて', 'c2:りょう']},
+    ],
+    say: {'c1:ちゅうおう': 'Chuo', 'c1:きた': 'Kita (north)', 'c1:ひがし': 'Higashi (east)', 'c1:みなみ': 'Minami (south)',
+          'c1:にし': 'Nishi (west)', 'c1:しろいし': 'Shiroishi', 'c1:あつべつ': 'Atsubetsu', 'c1:とよひら': 'Toyohira',
+          'c1:きよた': 'Kiyota', 'c1:ていね': 'Teine',
+          'c2:アパート': 'an apartment', 'c2:マンション': 'a condominium', 'c2:いっこだて': 'a house', 'c2:りょう': 'a dormitory'},
+  },
+  'c2:～で かいました': {
+    en: 'I bought it at {x}',
+    groups: [
+      {words: ['c2:えき', 'c6:ゆうびんきょく']},
+      {words: ['c4:クレジットカード', 'c7:Suica'], en: 'I bought it with {x}',
+       parts: {'で': ['with (paying by)', 'de-means']}},
+    ],
+    say: {'c2:えき': 'the station', 'c6:ゆうびんきょく': 'the post office', 'c4:クレジットカード': 'a credit card', 'c7:Suica': 'Suica'},
+  },
+  'c1:～さい': {
+    en: '{x}',
+    groups: [
+      {words: ['n4:いっさい', 'n4:にさい', 'n4:さんさい', 'n4:よんさい', 'n4:ごさい', 'n4:ろくさい', 'n4:ななさい', 'n4:はっさい',
+               'n4:きゅうさい', 'n4:じゅっさい/じっさい', 'n4:じゅういっさい', 'n4:じゅうにさい', 'n4:じゅうはっさい',
+               'n4:にじゅっさい/はたち'],
+       whole: true},
+    ],
+  },
+  'c6:～せん': {
+    en: 'the {x} line',
+    groups: [{words: ['c6:なんぼく', 'c6:とうざい', 'c6:とうほう']}],
+    say: {'c6:なんぼく': 'Namboku', 'c6:とうざい': 'Tozai', 'c6:とうほう': 'Toho'},
+  },
+  'c6:～ばんせん': {
+    en: 'platform {x}',
+    groups: [{words: ['c6:いち', 'c6:に', 'c6:さん', 'c6:よん', 'c6:ご', 'c6:ろく', 'c6:なな', 'c6:はち', 'c6:きゅう', 'c6:じゅう']}],
+    say: {'c6:いち': '1', 'c6:に': '2', 'c6:さん': '3', 'c6:よん': '4', 'c6:ご': '5',
+          'c6:ろく': '6', 'c6:なな': '7', 'c6:はち': '8', 'c6:きゅう': '9', 'c6:じゅう': '10'},
+  },
+  'c6:～いき': {
+    en: 'bound for {x}',
+    groups: [{words: ['c6:さっぽろ', 'c6:あさぶ', 'c6:まこまない', 'c6:みやのさわ', 'c6:しんさっぽろ', 'c6:さかえまち',
+                      'c6:ふくずみ', 'c6:しんちとせくうこう', 'c1:ていね']}],
+    say: {'c6:あさぶ': 'Asabu', 'c6:まこまない': 'Makomanai', 'c6:みやのさわ': 'Miyanosawa', 'c6:しんさっぽろ': 'Shin-Sapporo',
+          'c6:さかえまち': 'Sakaemachi', 'c6:ふくずみ': 'Fukuzumi', 'c1:ていね': 'Teine'},
+  },
+};

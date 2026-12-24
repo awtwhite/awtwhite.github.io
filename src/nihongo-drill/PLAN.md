@@ -182,11 +182,19 @@ Covers 11b and 11c, plus the part of 11a that colours the gloss. Decided in Q&A 
 
 ### Phrase content
 
-3. **Book only, for now.** No phrases written by Claude. The source is the book's 27 phrases. More may come from later scans of the book's lessons.
+3. **Book only, for now.** No phrases written by Claude. (Exception, decided later: words added to fill the travel templates, see 7a.) The source is the book's 27 phrases. More may come from later scans of the book's lessons.
 4. **Templates fill their slot with book words.** Many book phrases have a ～ slot (～に します, ～で かいました, ～に すんでいます, ～ください, ～ばんせん, ～いき, ～じん, ～さい). Each template lists the kinds of word that fit (for example foods for ～に します, shops and places for ～で かいました, wards for ～に すんでいます). Every pairing it allows is checked to make sense.
 5. **The template is the card; the slot changes.** Each template is one card in the deck. Each time it's shown, a different fitting word fills the slot. Stats are kept for the template and for each slot word.
 6. **Words that fit no template** (for example most vegetables and classroom items) stay in Words review only. The Study page lists the words with no phrase yet, as a to-do for later scans.
 7. **Aim:** every word appears in at least one phrase, and common words in two or three, as the book's material allows.
+7a. **Slot fillers** (build step 2, in `phrases.js` as `NIHONGO_SLOTS`; 8 templates, 110 filled phrases):
+    - ～に します and ～ください: foods and drinks, the set, single item, spoon, chopsticks; ください also takes ひとつ-いつつ.
+    - ～に すんでいます: the ten Sapporo wards (+ く), and kinds of home (アパート, マンション, いっこだて, りょう).
+    - ～で かいました: places (station, post office) with で meaning "at", and ways to pay (credit card, Suica) with で meaning "with". The gloss of で changes with the filler.
+    - ～さい: filled with the book's age counter cards as whole phrases (they already end in さい).
+    - ～せん, ～ばんせん, ～いき: filled with words **not from the book**, tagged `added`: the three Sapporo subway lines, the numbers 1-10, and stations and terminals (Sapporo, the subway termini, New Chitose Airport, Teine).
+    - ～じん: no fillers (the book has no countries). It stays as written, a to-do for later scans.
+    - Filled phrases keep the book's spacing (カレーに します).
 
 ### Phrase card
 
@@ -230,4 +238,6 @@ Covers 11b and 11c, plus the part of 11a that colours the gloss. Decided in Q&A 
 
 - Whether colour and the popup belong in `drill-core` or only in Nihongo Drill (it can start in Nihongo Drill).
 - The exact colours for each role.
-- Which counters templates (～ほん, ～かい...) count as phrases or stay as counter cards.
+- Which counters templates (～ほん, ～かい...) count as phrases or stay as counter cards. (～さい is a phrase filled from the age cards; the counter cards stay in Words review.)
+- The numbers 1-10 (added) have topic `counters`, but they aren't counter forms: the Study page's counter sub-groups need a place for them.
+- The Sapporo filter needs to read the `sapporo` tag on new words, not only the ward topic.
