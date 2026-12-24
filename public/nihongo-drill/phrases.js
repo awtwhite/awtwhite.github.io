@@ -1,0 +1,187 @@
+/*
+ * nihongo-drill phrase parts (PLAN.md section 12, build step 1). NOT LOADED BY THE PAGE YET.
+ * Written by Claude from the book's 27 phrases: please check every gloss and tag.
+ *
+ * NIHONGO_PHRASE_PARTS: each phrase starts with "@<card id>" (the id from data.js: group + japanese, no "·"),
+ * then one line per part, in order:
+ *
+ *   text | gloss | role | link | form
+ *
+ *   text   the part as written. The parts joined together must give the phrase exactly (spaces ignored).
+ *          (brackets) mark a part the book shows as optional, e.g. (お)ひさしぶりです.
+ *   gloss  what the part means here, in this phrase (shown in the word-by-word breakdown on Reveal).
+ *   role   for the colour and the popup:
+ *            n noun or pronoun · v verb · adj-i · adj-na · adv adverb · p particle · cop です
+ *            pre prefix (お) · suf suffix (じん, さい...) · exp fixed expression, not split · slot the ～
+ *   link   what the popup opens:
+ *            c7:こちら   a word card in data.js (by its id)
+ *            +かいます    a new word (NIHONGO_NEW_WORDS below; joins Words review once checked)
+ *            de-place    a grammar note (grammar.js, to be written in build step 4)
+ *            empty for a slot (what fills it is build step 2)
+ *   form   verbs and です only: the form used, for the "forms" popup
+ *            masu, mashita, te-imasu, te (て form), o-desu (honorific お～です), o-shimasu (humble お～します)
+ *
+ * Choices made (please check):
+ *   - Verbs stay one part with their ending (かいました, すんでいます); the ending is explained by the form,
+ *     not split into its own coloured part.
+ *   - The polite お is split off only where the word is used without it too: お·いくつ, (お)·ひさしぶり.
+ *     In おねがい, おめしあがり and おつけします it stays attached (and the form note explains お～です / お～します).
+ *   - か and ね at the end are particles (role p), with their own notes.
+ *   - いらっしゃいませ is kept whole (exp): splitting it (honorific "come" + polite command) isn't useful at this level.
+ *   - Suffix-like book cards (～じん, ～さい, ～せん, ～ばんせん, ～いき, ～ください) link to grammar notes, not new word
+ *     cards, because the phrase card already is that word.
+ */
+const NIHONGO_PHRASE_PARTS = `
+@c1:（お）ひさしぶりです
+(お) | (polite) | pre | o-prefix |
+ひさしぶり | a long time since | adj-na | +ひさしぶり |
+です | it is | cop | desu | masu
+
+@c1:～じん
+～ | (a country) | slot | |
+じん | person from | suf | jin |
+
+@c1:にほんごで なんですか
+にほんご | Japanese (the language) | n | +にほんご |
+で | in (by means of) | p | de-means |
+なん | what | n | +なん |
+です | is it | cop | desu | masu
+か | ? (question) | p | ka |
+
+@c1:～に します
+～ | (food or drink) | slot | |
+に | (decide) on | p | ni-choice |
+します | (I'll) have, decide | v | +します | masu
+
+@c1:いらっしゃいませ
+いらっしゃいませ | welcome (to the shop) | exp | irasshaimase |
+
+@c1:そうですね
+そう | so, that way | adv | +そう |
+です | it is | cop | desu | masu
+ね | hmm / isn't it | p | ne |
+
+@c1:～ください
+～ | (the thing you want) | slot | |
+ください | please (give me) | v | kudasai |
+
+@c1:こちらでおめしあがりですか
+こちら | here (polite) | n | c7:こちら |
+で | at (where it happens) | p | de-place |
+おめしあがり | eating (honorific) | v | +めしあがります | o-desu
+です | is it | cop | desu | masu
+か | ? (question) | p | ka |
+
+@c1:～さい
+～ | (a number) | slot | |
+さい | years old | suf | sai |
+
+@c1:できましたか
+できました | was done, finished | v | +できます | mashita
+か | ? (question) | p | ka |
+
+@c2:しつれいですが
+しつれい | rude | adj-na | +しつれい |
+です | it is | cop | desu | masu
+が | but... (softens what follows) | p | ga-but |
+
+@c2:おいくつですか
+お | (polite) | pre | o-prefix |
+いくつ | how many (years) | n | n1:いくつ |
+です | is it | cop | desu | masu
+か | ? (question) | p | ka |
+
+@c2:～に すんでいます
+～ | (a place) | slot | |
+に | in (where you are) | p | ni-place |
+すんでいます | (I) live | v | +すみます | te-imasu
+
+@c2:どこで かいましたか
+どこ | where | n | c3:どこ |
+で | at (where it happens) | p | de-place |
+かいました | (you) bought | v | +かいます | mashita
+か | ? (question) | p | ka |
+
+@c2:～で かいました
+～ | (a shop or place) | slot | |
+で | at (where it happens) | p | de-place |
+かいました | (I) bought | v | +かいます | mashita
+
+@c3:（おちゃを）いれます
+(おちゃ) | tea | n | +おちゃ |
+(を) | (marks what is acted on) | p | wo |
+いれます | (I'll) make, pour | v | +いれます | masu
+
+@c3:ありました
+ありました | (it) was there: found it | v | c2:あります | mashita
+
+@c3:いました
+いました | (they) were there: found them | v | c2:います | mashita
+
+@c6:～せん
+～ | (a line's name) | slot | |
+せん | line | suf | sen |
+
+@c6:～ばんせん
+～ | (a number) | slot | |
+ばんせん | platform number | suf | bansen |
+
+@c6:～いき
+～ | (a place) | slot | |
+いき | bound for | suf | iki |
+
+@c7:おねがいします
+おねがい | a request | n | +おねがい |
+します | (I) make | v | +します | masu
+
+@c7:あたためますか
+あたためます | (shall I) warm (it) | v | +あたためます | masu
+か | ? (question) | p | ka |
+
+@c7:けっこうです
+けっこう | fine as it is: no need | adj-na | +けっこう |
+です | it is | cop | desu | masu
+
+@c7:おつけしますか
+おつけします | (shall I) add (it for you) | v | +つけます | o-shimasu
+か | ? (question) | p | ka |
+
+@c7:だいじょうぶです
+だいじょうぶ | all right | adj-na | +だいじょうぶ |
+です | it is | cop | desu | masu
+
+@c7:タッチしてください
+タッチして | touch (and...) | v | +タッチします | te
+ください | please | v | kudasai |
+`;
+
+/*
+ * NIHONGO_NEW_WORDS: words found in the phrases that are not cards yet (PLAN.md decision 2).
+ * Same line format as data.js:  japanese | english | topic | kind | verb group | word type
+ * Each goes in the class of the phrase it first appears in. Once checked, they move into data.js
+ * (tagged as "from a phrase"), and join Words review.
+ */
+const NIHONGO_NEW_WORDS = `
+@c1
+ひさしぶり|a long time (since last time)|greetings|w||adj-na
+にほんご|Japanese (language)|language|w||noun
+なん / なに|what|language|w||noun
+します|do; (with に) decide on, have|verbs|w|3|verb
+そう|so, that way|conversation|w||adverb
+めしあがります|eat, drink (honorific)|restaurant|w|1|verb
+できます|be done, be ready; can do|verbs|w|2|verb
+@c2
+しつれい|rude, impolite|conversation|w||adj-na
+すみます|live (in a place)|verbs|w|1|verb
+かいます|buy|verbs|w|1|verb
+@c3
+おちゃ|tea, green tea|drinks|w||noun
+いれます|make, pour (tea); put in|verbs|w|2|verb
+@c7
+おねがい|a request, a favour|conversation|w||noun
+あたためます|warm up, heat|verbs|w|2|verb
+つけます|attach, add|verbs|w|2|verb
+けっこう|fine; enough (no, thank you)|conversation|w||adj-na
+だいじょうぶ|all right, OK|conversation|w||adj-na
+タッチします|touch (a card on a reader)|verbs|w|3|verb
+`;
