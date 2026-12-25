@@ -103,6 +103,17 @@
 .xwbtn{font:inherit;font-weight:800;font-size:15px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);cursor:pointer;margin-top:4px}
 .xwbtn:hover,.xwbtn:focus-visible{background:var(--accent-soft);outline:none}
 .explain .xdraft{font-size:12px;font-weight:700;color:var(--muted);margin-top:10px}
+/* Feedback on the card (after Reveal): good / bad / a note, shared with review.html */
+.cardacts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.xwbtn.fb.good{border-color:var(--r-adj);color:var(--r-adj)} .xwbtn.fb.bad{border-color:var(--r-v);color:var(--r-v)}
+.fbp .xword{font-size:28px;line-height:1.3}
+.fbp .fbacts{display:flex;gap:8px;margin:14px 0 10px}
+.fbp .fbacts button{font:inherit;font-weight:800;font-size:15px;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);cursor:pointer}
+.fbp .fbacts button.g.on{background:var(--r-adj);border-color:var(--r-adj);color:#fff}
+.fbp .fbacts button.b.on{background:var(--r-v);border-color:var(--r-v);color:#fff}
+.fbp textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.fbp .fbmsg{font-size:13px;font-weight:700;color:var(--muted);margin-top:8px}
+.fbp .fbmsg a{color:inherit}
 .wtile .fills{display:block;font-size:12px;font-weight:700;color:var(--muted);opacity:.8;margin-top:3px}
 </style>
 </head>
@@ -180,6 +191,13 @@
   <div class="panel explain" role="dialog" aria-modal="true" aria-labelledby="exTitle">
     <div class="phead"><h2 id="exTitle">Explain</h2><button class="link" data-close>Close ✕</button></div>
     <div class="pbody" id="exBody"></div>
+  </div>
+</div>
+
+<div class="overlay" id="fbOverlay">
+  <div class="panel explain fbp" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <div class="phead"><h2 id="fbTitle">Feedback</h2><button class="link" data-close>Close ✕</button></div>
+    <div class="pbody" id="fbBody"></div>
   </div>
 </div>
 
@@ -366,9 +384,10 @@ const openPhrase = ph => showExplain(phraseHTML(ph));
 const openWord = w => showExplain(`<div class="xhead"><span class="xword" style="font-size:30px">${w.ja}</span><span class="xrole">${esc(TYPE_NAME[w.type] || '')}</span></div>`
   + `<div class="xhere">${esc(w.en)}</div><div class="xmeta" style="margin-bottom:10px">${esc([w.vg ? 'Verb group ' + w.vg : '', w.src === 'new' ? (w.tags.includes('added') ? 'Added word (not in the book)' : 'New word from a phrase') : ROWS[w.row].name].filter(Boolean).join(' · '))}</div>` + usesHTML(w));
 document.getElementById('answerSub').addEventListener('click', e => {
-  const b = e.target.closest('.gp, [data-word]'); if (!b) return;
+  const b = e.target.closest('.gp, [data-word], [data-fb]'); if (!b) return;
   b.blur();
-  if (b.dataset.word !== undefined) { if (CUR_WORD) openWord(CUR_WORD); }
+  if (b.dataset.fb !== undefined) openFeedback();
+  else if (b.dataset.word !== undefined) { if (CUR_WORD) openWord(CUR_WORD); }
   else if (GLOSS_PARTS[+b.dataset.part]) openExplain(GLOSS_PARTS[+b.dataset.part]);
 });
 document.getElementById('exBody').addEventListener('click', e => {
@@ -380,6 +399,51 @@ document.getElementById('exBody').addEventListener('click', e => {
     EX.stack.push({html, parts}); showExplain(partHTML(parts[+gp.dataset.part]), true);
   }
   else if (back) { const v = EX.stack.pop(); EX.parts = v.parts; showExplain(v.html, true); }
+});
+
+// ---------- Feedback (after Reveal) ----------
+// Mark the card on screen good or bad, or write a better way to say it. Saved in the same place as review.html
+// (localStorage 'nihongo-drill:review', keyed by the same ids: phrase:<sid>, fill:<template>|<filler>, word:<sid>),
+// so it shows there and goes out with its Copy notes. Read fresh on every change, so an open review tab isn't overwritten.
+const FB_KEY = 'nihongo-drill:review';
+let CUR_FB = null;                                                       // {id, ja, en} of the card on screen
+const fbAll = () => { try { return JSON.parse(localStorage.getItem(FB_KEY)) || {}; } catch (e) { return {}; } };
+const fbGet = id => fbAll()[id] || {};
+function fbSet(id, patch) {
+  const all = fbAll(), m = {...(all[id] || {}), ...patch, t: new Date().toISOString()};
+  if (!m.mark) delete m.mark; if (!m.note) delete m.note;
+  if (!m.mark && !m.note) delete all[id]; else all[id] = m;
+  localStorage.setItem(FB_KEY, JSON.stringify(all));
+}
+function fbBtnHTML() {
+  const m = CUR_FB ? fbGet(CUR_FB.id) : {};
+  const state = [m.mark === 'good' ? '✓' : m.mark === 'bad' ? '✗' : '', m.note ? '✎' : ''].filter(Boolean).join(' ');
+  return `<button class="xwbtn fb${m.mark ? ' ' + m.mark : ''}" data-fb title="Mark this good or bad, or suggest a better way to say it">Feedback${state ? ' · ' + state : ''}</button>`;
+}
+const fbRefresh = () => { const b = document.querySelector('#answerSub [data-fb]'); if (b) b.outerHTML = fbBtnHTML(); };
+function fbPaint() {
+  const m = fbGet(CUR_FB.id), body = document.getElementById('fbBody');
+  body.querySelector('.g').classList.toggle('on', m.mark === 'good');
+  body.querySelector('.b').classList.toggle('on', m.mark === 'bad');
+  fbRefresh();
+}
+function openFeedback() {
+  if (!CUR_FB) return;
+  const m = fbGet(CUR_FB.id);
+  document.getElementById('fbBody').innerHTML = `<div class="xword">${CUR_FB.ja}</div><div class="xhere">${esc(CUR_FB.en)}</div>
+    <div class="fbacts"><button class="g" data-mark="good">✓ Good</button><button class="b" data-mark="bad">✗ Bad</button></div>
+    <textarea id="fbNote" placeholder="A better or other way to say it, or what's wrong">${esc(m.note || '')}</textarea>
+    <div class="fbmsg">Saved as you go. Also on the <a href="review.html" target="_blank">review page</a> (${esc(CUR_FB.id)}).</div>`;
+  document.getElementById('fbOverlay').classList.add('open');
+  fbPaint();
+}
+document.getElementById('fbBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-mark]'); if (!b) return;
+  fbSet(CUR_FB.id, {mark: fbGet(CUR_FB.id).mark === b.dataset.mark ? '' : b.dataset.mark}); fbPaint();
+});
+document.getElementById('fbBody').addEventListener('input', e => {
+  if (e.target.id !== 'fbNote') return;
+  fbSet(CUR_FB.id, {note: e.target.value.trim() ? e.target.value : ''}); fbRefresh();
 });
 
 // Settings lists the classes and the counters as two blocks
@@ -540,9 +604,11 @@ const DRILL = DrillCore.create({
                                               : 'Say what each phrase means, then reveal to check it word by word.'; },
   },
   view(it){
-    if (it.kind !== 'p') { CUR_WORD = it; return {front:{text: it.ja, glyph:true}, back:{text: it.en, glyph:false, cls: it.en.length > 24 ? 'xs' : 'sm', subHtml: `<button class="xwbtn" data-word>Explain${(USES[it.sid] || []).length ? ' · in ' + USES[it.sid].length + ' phrase' + (USES[it.sid].length > 1 ? 's' : '') : ''}</button>`}}; }
+    if (it.kind !== 'p') { CUR_WORD = it; CUR_FB = {id: 'word:' + it.sid, ja: it.ja, en: it.en};
+      return {front:{text: it.ja, glyph:true}, back:{text: it.en, glyph:false, cls: it.en.length > 24 ? 'xs' : 'sm', subHtml: `<div class="cardacts"><button class="xwbtn" data-word>Explain${(USES[it.sid] || []).length ? ' · in ' + USES[it.sid].length + ' phrase' + (USES[it.sid].length > 1 ? 's' : '') : ''}</button>${fbBtnHTML()}</div>`}}; }
     const f = shown(it); GLOSS_PARTS = f.parts;
-    return {front:{text: f.ja, glyph:true, cls: fitCls(f.ja)}, back:{text: f.en, glyph:false, cls: 'xs', subHtml: glossHTML(f.parts)}};
+    CUR_FB = {id: f.filler ? 'fill:' + it.sid + '|' + f.filler : 'phrase:' + it.sid, ja: f.ja, en: f.en};
+    return {front:{text: f.ja, glyph:true, cls: fitCls(f.ja)}, back:{text: f.en, glyph:false, cls: 'xs', subHtml: glossHTML(f.parts) + `<div class="cardacts">${fbBtnHTML()}</div>`}};
   },
   tile: it => { const f = it.kind === 'p' ? (FILL_OF.get(it) || it.base) : it; return {main: f.ja, sub: esc(f.en)}; },
   fullHint: (s, n) => `${n} ${deckNoun(s, n)} from your selected ${phrasesOn(s) ? 'classes' : 'groups'}.`,

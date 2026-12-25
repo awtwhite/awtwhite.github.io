@@ -255,7 +255,10 @@ function fills(tid) {
 // ---------- Marks (saved per browser) ----------
 const KEY = 'nihongo-drill:review';
 let MARKS = {}; try { MARKS = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
 const save = () => localStorage.setItem(KEY, JSON.stringify(MARKS));
+// Feedback from the drill (index.html) writes the same store: reload when another tab changes it
+window.addEventListener('storage', e => { if (e.key === KEY) { MARKS = load(); render(); } });
 let ITEMS = {}, CLAUDE_HIDDEN = {};   // id -> {label, sec, auto}, for counts and the notes export; hidden counts per section
 
 // ---------- Rendering ----------
@@ -345,7 +348,7 @@ function render() {
 
 // ---------- Interaction ----------
 const out = document.getElementById('out');
-const setMark = (id, patch) => { const m = {...(MARKS[id] || {}), ...patch, t: new Date().toISOString()};
+const setMark = (id, patch) => { MARKS = load(); const m = {...(MARKS[id] || {}), ...patch, t: new Date().toISOString()};
   if (!m.mark) delete m.mark; if (!m.note) delete m.note;
   if (!m.mark && !m.note) delete MARKS[id]; else MARKS[id] = m; save(); };
 const paint = el => { const m = MARKS[el.dataset.id] || {};
@@ -401,8 +404,8 @@ function notesText() {
       return `- ${m.mark === 'bad' ? '✗' : m.mark === 'good' ? '✓' : '·'} \`${id}\` ${ITEMS[id].label}${m.note ? '\n  - ' + m.note.trim().replace(/\n/g, '\n    ') : ''}`; }).join('\n') + '\n';
   });
   // Notes on items no longer shown (e.g. approved since): kept, so nothing written is lost
-  const gone = Object.keys(MARKS).filter(id => !ITEMS[id] && MARKS[id].note);
-  if (gone.length) s += `\n## Other notes (items no longer on the page)\n\n` + gone.map(id => `- \`${id}\`\n  - ${MARKS[id].note.trim().replace(/\n/g, '\n    ')}`).join('\n') + '\n';
+  const gone = Object.keys(MARKS).filter(id => !ITEMS[id] && (MARKS[id].note || MARKS[id].mark === 'bad'));
+  if (gone.length) s += `\n## Other notes (items not on the page, e.g. approved words marked from the drill)\n\n` + gone.map(id => `- ${MARKS[id].mark === 'bad' ? '✗' : MARKS[id].mark === 'good' ? '✓' : '·'} \`${id}\`${MARKS[id].note ? '\n  - ' + MARKS[id].note.trim().replace(/\n/g, '\n    ') : ''}`).join('\n') + '\n';
   return s;
 }
 const panel = document.getElementById('panel');
