@@ -1,5 +1,5 @@
 /*
- * nihongo-drill phrase parts (PLAN.md section 12, build step 1). NOT LOADED BY THE PAGE YET.
+ * nihongo-drill phrase parts (PLAN.md section 12, build step 1). Loaded by index.html (Phrases mode) and review.html.
  * Written by Claude from the book's 27 phrases: please check every gloss and tag.
  *
  * NIHONGO_PHRASE_PARTS: each phrase starts with "@<card id>" (the id from data.js: group + japanese, no "·"),
@@ -211,6 +211,15 @@ const NIHONGO_NEW_WORDS = `
 さかえまち|Sakaemachi (station)|travel|w||noun|added,sapporo
 ふくずみ|Fukuzumi (station)|travel|w||noun|added,sapporo
 しんちとせ·くうこう|New Chitose Airport|travel|w||noun|added,sapporo
+ほしみ|Hoshimi (JR station)|travel|w||noun|added,sapporo
+いしかり·とうべつ|Ishikari-Tobetsu (JR station)|travel|w||noun|added,sapporo
+えべつ|Ebetsu (JR station)|travel|w||noun|added,sapporo
+きたひろしま|Kitahiroshima (JR station)|travel|w||noun|added,sapporo
+ちとせ|Chitose (JR station)|travel|w||noun|added,sapporo
+おたる|Otaru (JR station)|travel|w||noun|added,sapporo
+いわみざわ|Iwamizawa (JR station)|travel|w||noun|added,sapporo
+とまこまい|Tomakomai (JR station)|travel|w||noun|added,sapporo
+あさひかわ|Asahikawa (JR station)|travel|w||noun|added,sapporo
 @c7
 おねがい|a request, a favour|conversation|w||noun|phrase
 あたためます|warm up, heat|verbs|w|2|verb|phrase
@@ -318,8 +327,10 @@ const NIHONGO_SLOTS = {
   'c6:～いき': {
     en: 'bound for {x}',
     groups: [{words: ['c6:さっぽろ', 'c6:あさぶ', 'c6:まこまない', 'c6:みやのさわ', 'c6:しんさっぽろ', 'c6:さかえまち',
-                      'c6:ふくずみ', 'c6:しんちとせくうこう', 'c1:ていね']}],
+                      'c6:ふくずみ', 'c6:しんちとせくうこう', 'c1:ていね',
+                      'c6:ほしみ', 'c6:いしかりとうべつ', 'c6:えべつ', 'c6:きたひろしま', 'c6:ちとせ', 'c6:おたる', 'c6:いわみざわ', 'c6:とまこまい', 'c6:あさひかわ']}],
     say: {'c6:あさぶ': 'Asabu', 'c6:まこまない': 'Makomanai', 'c6:みやのさわ': 'Miyanosawa', 'c6:しんさっぽろ': 'Shin-Sapporo',
-          'c6:さかえまち': 'Sakaemachi', 'c6:ふくずみ': 'Fukuzumi', 'c1:ていね': 'Teine'},
+          'c6:さかえまち': 'Sakaemachi', 'c6:ふくずみ': 'Fukuzumi', 'c1:ていね': 'Teine',
+          'c6:ほしみ': 'Hoshimi', 'c6:いしかりとうべつ': 'Ishikari-Tobetsu', 'c6:えべつ': 'Ebetsu', 'c6:きたひろしま': 'Kitahiroshima', 'c6:ちとせ': 'Chitose', 'c6:おたる': 'Otaru', 'c6:いわみざわ': 'Iwamizawa', 'c6:とまこまい': 'Tomakomai', 'c6:あさひかわ': 'Asahikawa'},
   },
 };

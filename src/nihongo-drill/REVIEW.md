@@ -7,7 +7,7 @@ Data typed in or written by Claude that needs a human check against the book (or
 From the command line:
 
 - `node src/nihongo-drill/tools/check-phrases.cjs`: checks the phrase tagging is consistent, and lists the grammar notes needed.
-- `node src/nihongo-drill/tools/expand-slots.cjs`: prints every filled phrase with its English (119 so far).
+- `node src/nihongo-drill/tools/expand-slots.cjs`: prints every filled phrase with its English (128 so far).
 
 Both should end with `OK`. Run them again after any change to `data.js` or `phrases.js`.
 
@@ -52,7 +52,8 @@ The 27 book phrases split into parts, each with a gloss in context, a role, a li
 21 words **not from the book**, added so the travel templates have something to fill them.
 
 - [ ] Sapporo subway lines: なんぼく (Namboku), とうざい (Tozai), とうほう (Toho).
-- [ ] Stations and terminals: さっぽろ, あさぶ, まこまない, みやのさわ, しん·さっぽろ, さかえまち, ふくずみ, しんちとせ·くうこう. Right names and readings? Any to add (e.g. JR destinations such as おたる)?
+- [ ] Stations and terminals: さっぽろ, あさぶ, まこまない, みやのさわ, しん·さっぽろ, さかえまち, ふくずみ, しんちとせ·くうこう. Right names and readings?
+- [ ] JR stations added 2026-12-25 for ～いき: ほしみ, いしかり·とうべつ, えべつ, きたひろしま, ちとせ, おたる, いわみざわ, とまこまい, あさひかわ. Right names, readings and English?
 - [ ] Numbers 1-10 (いち ... じゅう), used for ～ばんせん.
 
 ## 6. Slot fillers (`phrases.js`, `NIHONGO_SLOTS`)
@@ -80,3 +81,4 @@ Record decisions here as items are checked, with the date.
 - **2026-12-24:** the counters' descriptive English ("1 person", "1 long thing"...) and the counter sub-groups are good.
 - **2026-12-25:** Claude went through everything still to check (not against the book) and flagged 7 items, all accepted and fixed: verb groups filled in for あります 1, います 2, きがえます 2 (the book doesn't mark them); めしあがります moved to topic "verbs" (it was "restaurant"); こんぶ / たらこ / うめ ください now say "(rice ball)", as in ～に します. The other items Claude thought looked right are hidden on the review page ("Show Claude-checked") but are still not checked against the book. The 10 questions on the page are still open.
 - **2026-12-25:** questions answered. Kept as they are: verb endings stay attached, the polite お rule, いらっしゃいませ whole, suffix cards link to grammar notes, ～さい filled with whole age cards. Changed: raw meats are out of the restaurant templates and moved to a new topic "groceries" (Shopping theme); two shops added (コンビニ, スーパー); ～ください goes up to とお; ～じん filled with eight added countries. The added countries and shops were then checked good. Still open: more stations.
+- **2026-12-25:** more stations: add some in and around Sapporo (nine JR destinations added for ～いき). The items Claude marked "looks good" stay accepted for now (still not checked against the book).

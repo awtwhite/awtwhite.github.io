@@ -187,12 +187,12 @@ Covers 11b and 11c, plus the part of 11a that colours the gloss. Decided in Q&A 
 5. **The template is the card; the slot changes.** Each template is one card in the deck. Each time it's shown, a different fitting word fills the slot. Stats are kept for the template and for each slot word.
 6. **Words that fit no template** (for example most vegetables and classroom items) stay in Words review only. The Study page lists the words with no phrase yet, as a to-do for later scans.
 7. **Aim:** every word appears in at least one phrase, and common words in two or three, as the book's material allows.
-7a. **Slot fillers** (build step 2, in `phrases.js` as `NIHONGO_SLOTS`; 9 templates, 119 filled phrases):
+7a. **Slot fillers** (build step 2, in `phrases.js` as `NIHONGO_SLOTS`; 9 templates, 128 filled phrases):
     - ～に します and ～ください: foods and drinks, the set, single item, spoon, chopsticks; ください also takes ひとつ-とお. Raw meats (ぎゅうにく, ぶたにく, とりにく) are left out: they moved to a new topic, "groceries" (Shopping theme).
     - ～に すんでいます: the ten Sapporo wards (+ く), and kinds of home (アパート, マンション, いっこだて, りょう).
     - ～で かいました: places (station, post office, and the added shops コンビニ and スーパー) with で meaning "at", and ways to pay (credit card, Suica) with で meaning "with". The gloss of で changes with the filler.
     - ～さい: filled with the book's age counter cards as whole phrases (they already end in さい).
-    - ～せん, ～ばんせん, ～いき: filled with words **not from the book**, tagged `added`: the three Sapporo subway lines, the numbers 1-10, and stations and terminals (Sapporo, the subway termini, New Chitose Airport, Teine).
+    - ～せん, ～ばんせん, ～いき: filled with words **not from the book**, tagged `added`: the three Sapporo subway lines, the numbers 1-10, and stations and terminals (Sapporo, the subway termini, New Chitose Airport, Teine, and JR destinations in and around Sapporo: Hoshimi, Ishikari-Tobetsu, Ebetsu, Kitahiroshima, Chitose, Otaru, Iwamizawa, Tomakomai, Asahikawa).
     - ～じん: filled with eight added countries (にほん, アメリカ, イギリス, オーストラリア, カナダ, ちゅうごく, かんこく, フランス).
     - Filled phrases keep the book's spacing (カレーに します).
 
@@ -229,7 +229,7 @@ Covers 11b and 11c, plus the part of 11a that colours the gloss. Decided in Q&A 
 
 1. Tag the 27 phrases into parts, add the missing words, and write the glosses (for you to check).
 2. Templates: slot types and the allowed fillers (for you to check).
-3. Phrases / Words modes and the phrase card with its gloss and colour.
+3. Phrases / Words modes and the phrase card with its gloss and colour. **Done (2026-12-25):** a Phrases / Words toggle in the header (Phrases by default; phrases are picked by class); templates fill their slot afresh each showing; Reveal shows the English, then each part coloured by role with its gloss and a legend; Study and Settings follow the deck. Words review includes the new and added words from `phrases.js`. Shared-core changes: `back.subHtml` and `setSettings(patch)`. Per-slot-word stats wait for step 5.
 4. `grammar.js` notes for the particles and forms used in Classes 1-8 (for you to check), then the popup.
 5. Linked Weak spots, and the Study page's "no phrase yet" list.
 6. Test, roadmap, PR.
@@ -240,4 +240,3 @@ Covers 11b and 11c, plus the part of 11a that colours the gloss. Decided in Q&A 
 - The exact colours for each role.
 - Which counters templates (～ほん, ～かい...) count as phrases or stay as counter cards. (～さい is a phrase filled from the age cards; the counter cards stay in Words review.)
 - The numbers 1-10 (added) have topic `counters`, but they aren't counter forms: the Study page's counter sub-groups need a place for them.
-- The Sapporo filter needs to read the `sapporo` tag on new words, not only the ward topic.

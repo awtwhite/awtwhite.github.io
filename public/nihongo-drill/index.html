@@ -57,6 +57,22 @@
 /* Group chips carry a name, a one-line blurb and a count */
 .chip.wide{flex-direction:column;align-items:flex-start;gap:0;border-radius:8px;padding:8px 12px;text-align:left}
 .chip.wide small{font-weight:600;opacity:.65;font-size:12px;line-height:1.3}
+/* Phrase card: word-by-word gloss after Reveal, each part coloured by its role (provisional colours) */
+:root{--r-n:#1f5fa8;--r-v:#b3261e;--r-adj:#2e7d32;--r-adv:#8a5a00;--r-p:#7b2cbf;--r-cop:#5f6b7a;--r-fix:#a0436f;--r-slot:#86707b}
+@media (prefers-color-scheme:dark){:root{--r-n:#7fb2f0;--r-v:#ff8a80;--r-adj:#7bd389;--r-adv:#f0b955;--r-p:#c79bff;--r-cop:#a8b3c2;--r-fix:#f08cbb;--r-slot:#b49ca8}}
+.answer-sub.html{white-space:normal;color:var(--ink);min-height:0}
+.gloss{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px 16px;margin-top:6px}
+.gp{display:flex;flex-direction:column;align-items:center;max-width:11em}
+.gp .pt{font-family:var(--face);font-weight:var(--face-w);font-size:1.45em;line-height:1.3;padding:0 2px;border-bottom:3px solid currentColor}
+.gp small{color:var(--muted);font-size:.72em;font-weight:700;line-height:1.25;margin-top:4px;text-align:center}
+.gp.opt{opacity:.7}
+.pt.n{color:var(--r-n)} .pt.v{color:var(--r-v)} .pt.adj-i,.pt.adj-na{color:var(--r-adj)} .pt.adv{color:var(--r-adv)}
+.pt.p{color:var(--r-p);border-bottom-style:double;border-bottom-width:4px}
+.pt.cop{color:var(--r-cop)} .pt.pre,.pt.suf,.pt.exp{color:var(--r-fix)} .pt.slot{color:var(--r-slot)}
+.pt.fill{border-bottom-style:dotted}
+.glegend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:12px;font-size:.62em;font-weight:700;color:var(--muted)}
+.glegend i{display:inline-block;width:9px;height:9px;border-radius:2px;background:currentColor;margin-right:4px;vertical-align:0}
+.wtile .fills{display:block;font-size:12px;font-weight:700;color:var(--muted);opacity:.8;margin-top:3px}
 </style>
 </head>
 <body>
@@ -70,6 +86,7 @@
   </div>
   <div class="hrow">
     <div class="seg mini" id="modeSeg"><button data-v="write">Write</button><button data-v="read">Read</button></div>
+    <div class="seg mini" id="deckSeg" role="group" aria-label="Practise"><button data-v="phrases">Phrases</button><button data-v="words">Words</button></div>
     <span class="progress" id="progress">0 / 0</span>
   </div>
 </header>
@@ -141,13 +158,16 @@
 
 <script src="../drill-core/engine.js"></script>
 <script src="data.js"></script>
+<script src="phrases.js"></script>
 <script>
-// ---------- Words (parsed from data.js) ----------
-// Line format: japanese | english | topic | kind (w/p/c) | verb group. "@id" starts a group.
+// ---------- Words and phrases (parsed from data.js and phrases.js) ----------
+// Line format: japanese | english | topic | kind (w/p/c) | verb group | word type [| tags]. "@id" starts a group.
+// Book lines come from data.js; phrases.js adds the words found inside phrases (tag "phrase") and the words
+// added to fill a phrase's slot (tag "added"). Cards of kind "p" are phrases; everything else is a word.
 const ROWS = {}, ROW_ORDER = [], BY_SID = {};
 const THEME_OF = {}; NIHONGO_THEMES.forEach(t => t.topics.forEach(tp => { THEME_OF[tp] = t.id; }));
 const TYPE_IDS = NIHONGO_TYPES.map(t => t.id), THEME_IDS = NIHONGO_THEMES.map(t => t.id);
-const ITEMS = [];     // every word, in book order
+const ALL = [];       // every card, in book order (book first, then the words from phrases.js)
 
 // Where a line may break inside Japanese text. The page never breaks Japanese except at these points
 // (CSS word-break: keep-all). "·" in data.js marks a point; so does a space the book wrote.
@@ -157,25 +177,90 @@ const breakable = raw => raw
   .replace(/ \/ /g, NBSP + '/ ')               // "a / b": the slash stays with a, the line breaks after it
   .replace(/(?<!\/) /g, ZWSP)                  // other spaces (from the book) -> invisible break
   .replace(/\/(?=[^ \u200B])/g, '/' + ZWSP);   // "a/b": break allowed after the slash
+const strip = raw => raw.split(BREAK).join('');
 NIHONGO_GROUPS.forEach(g => { ROWS[g.id] = Object.assign({}, g, {items: []}); ROW_ORDER.push(g.id); });
-(() => {
+function parseCards(text, src) {
   let cur = null;
-  NIHONGO_TEXT.split('\n').forEach(raw => {
+  text.split('\n').forEach(raw => {
     const line = raw.trim();
     if (!line) return;
     if (line[0] === '@') { cur = line.slice(1); if (!ROWS[cur]) throw new Error('Unknown group ' + cur); return; }
-    const [rawJa, en, topic, kind, vg, type] = line.split('|');
+    const [rawJa, en, topic, kind, vg, type, tagText] = line.split('|');
     if (!THEME_OF[topic]) throw new Error('Topic "' + topic + '" is not in a theme: ' + rawJa);
     if (!TYPE_IDS.includes(type)) throw new Error('Unknown word type "' + type + '": ' + rawJa);
-    const sid = cur + ':' + rawJa.split(BREAK).join('');          // the id ignores the break markers
-    if (BY_SID[sid]) throw new Error('Duplicate word in ' + cur + ': ' + rawJa);
-    const it = {sid, id: sid, ja: breakable(rawJa), en, topic, kind: kind || 'w', vg: vg || '', type, theme: THEME_OF[topic], row: cur, key: cur,
-      cls: +cur.replace(/\D/g, ''),                                                     // book class number (counters carry theirs too)
-      loan: /[\u30A0-\u30FF]/.test(rawJa) && !/[\u3040-\u309F]/.test(rawJa),          // katakana and no hiragana: a loanword
-      sapporo: topic === 'wards'};
-    ROWS[cur].items.push(it); BY_SID[sid] = it; ITEMS.push(it);
+    const sid = cur + ':' + strip(rawJa);                           // the id ignores the break markers
+    if (BY_SID[sid]) throw new Error('Duplicate card in ' + cur + ': ' + rawJa);
+    const tags = (tagText || '').split(',').filter(Boolean);
+    const it = {sid, id: sid, raw: strip(rawJa), ja: breakable(rawJa), en, topic, kind: kind || 'w', vg: vg || '', type, theme: THEME_OF[topic], row: cur, key: cur,
+      cls: +cur.replace(/\D/g, ''),                                                    // book class number (counters carry theirs too)
+      loan: /[\u30A0-\u30FF]/.test(rawJa) && !/[\u3040-\u309F]/.test(rawJa),         // katakana and no hiragana: a loanword
+      sapporo: topic === 'wards' || tags.includes('sapporo'), src, tags};
+    ROWS[cur].items.push(it); BY_SID[sid] = it; ALL.push(it);
   });
-})();
+}
+parseCards(NIHONGO_TEXT, 'book');
+parseCards(NIHONGO_NEW_WORDS, 'new');
+const WORD_ITEMS = ALL.filter(it => it.kind !== 'p'), PHRASE_ITEMS = ALL.filter(it => it.kind === 'p');
+
+// ---------- Phrases: parts, and the words that fill a template's slot ----------
+// Each phrase has its parts (NIHONGO_PHRASE_PARTS) for the gloss on Reveal. A template (～に します...) is one
+// card; each time it's shown a different word from NIHONGO_SLOTS fills the ～ (same rules as tools/expand-slots.cjs).
+const PARTS = {}; (() => { let p = null;
+  NIHONGO_PHRASE_PARTS.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+    if (l[0] === '@') { p = l.slice(1); PARTS[p] = []; return; }
+    const [text, gloss, role, link, form] = l.split('|').map(x => x.trim());
+    PARTS[p].push({text, gloss, role, link, form});
+  }); })();
+const head = s => s.split(' / ')[0].split('/')[0].split('、')[0];     // first of "a / b" alternatives
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+function fillsOf(tid) {
+  const t = NIHONGO_SLOTS[tid], tpl = BY_SID[tid], out = [], seen = new Set();
+  t.groups.forEach(gr => {
+    const ids = [...(gr.words || []), ...WORD_ITEMS.filter(w => (gr.topics || []).includes(w.topic) && w.kind === 'w').map(w => w.sid)]
+      .filter(id => !(gr.not || []).includes(id) && !seen.has(id));
+    ids.forEach(id => {
+      seen.add(id); const w = BY_SID[id]; if (!w) throw new Error('Unknown filler ' + id + ' in ' + tid);
+      const after = gr.after ? gr.after.split('|').map(x => x.trim()) : null, word = head(w.raw), say = (t.say || {})[id] || w.en;
+      const ja = gr.whole ? word : tpl.raw.replace('～', word + (after ? after[0] : ''));
+      const parts = gr.whole ? [{text: word, gloss: w.en, role: 'n', link: id}] :
+        PARTS[tid].flatMap(p => p.role === 'slot'
+          ? [{text: word, gloss: say, role: 'n', fill: true, link: id}, ...(after ? [{text: after[0], gloss: after[1], role: after[2], link: after[3]}] : [])]
+          : [gr.parts && gr.parts[p.text] ? {...p, gloss: gr.parts[p.text][0], link: gr.parts[p.text][1]} : p]);
+      out.push({ja: breakable(ja), en: cap((gr.en || t.en).replace('{x}', say)), parts, filler: id});
+    });
+  });
+  return out;
+}
+PHRASE_ITEMS.forEach(it => {
+  if (!PARTS[it.sid]) throw new Error('Phrase has no parts in phrases.js: ' + it.sid);
+  it.base = {ja: it.ja, en: it.en, parts: PARTS[it.sid]};
+  if (NIHONGO_SLOTS[it.sid]) it.fills = fillsOf(it.sid);
+});
+// The filled version of a card, fixed for that card object (so re-renders, and its tile in Review round, match).
+// A card shown again is a new object, so it gets a new filler; the last filler of each template isn't repeated.
+const FILL_OF = new WeakMap(), LAST_FILL = {};
+function shown(it) {
+  if (!it.fills) return it.base;
+  let f = FILL_OF.get(it);
+  if (!f) {
+    const opts = it.fills.length > 1 ? it.fills.filter(x => x !== LAST_FILL[it.sid]) : it.fills;
+    f = opts[Math.floor(Math.random() * opts.length)];
+    FILL_OF.set(it, f); LAST_FILL[it.sid] = f;
+  }
+  return f;
+}
+const ROLE_NAME = {n: 'noun', v: 'verb', 'adj-i': 'adjective', 'adj-na': 'adjective', adv: 'adverb', p: 'particle', cop: 'です (is)', pre: 'prefix', suf: 'suffix', exp: 'set phrase', slot: 'slot'};
+const ROLE_SWATCH = {'adj-na': 'adj-i'};                                   // one colour for both adjectives
+function glossHTML(parts) {
+  const roles = [];
+  const cells = parts.map(p => {
+    const opt = /^\(.*\)$/.test(p.text), t = opt ? p.text.slice(1, -1) : p.text;
+    const r = ROLE_SWATCH[p.role] || p.role; if (!roles.includes(r)) roles.push(r);
+    return `<span class="gp${opt ? ' opt' : ''}" title="${ROLE_NAME[p.role] || p.role}${opt ? ' (optional)' : ''}"><span class="pt ${p.role}${p.fill ? ' fill' : ''}">${esc(t)}</span><small>${esc(p.gloss)}</small></span>`;
+  }).join('');
+  const legend = roles.map(r => `<span class="pt ${r}" style="border:0"><i></i>${ROLE_NAME[r]}</span>`).join('');
+  return `<div class="gloss">${cells}</div><div class="glegend">${legend}</div>`;
+}
 
 // Settings lists the classes and the counters as two blocks
 const SETS = [
@@ -185,12 +270,17 @@ const SETS = [
 
 // What to practise can be chosen by class (the book), theme, or word type. settings.by says which one is
 // active; each keeps its own ticks (rows = classes, themes, types) so switching back loses nothing.
+// settings.deck picks Phrases (the default) or Words review. Phrases are chosen by class only.
 const axisOf = (it, by) => by === 'theme' ? it.theme : by === 'type' ? it.type : it.row;
 const axisIds = s => s.by === 'theme' ? s.themes : s.by === 'type' ? s.types : s.rows;
-const inSelection = (it, s) => axisIds(s).includes(axisOf(it, s.by));
-const selectedItems = s => ITEMS.filter(it => inSelection(it, s)).map(it => ({...it, key: axisOf(it, s.by)}));   // key = what "by group" order keeps together
-const countBy = k => ITEMS.reduce((m, it) => (m[it[k]] = (m[it[k]] || 0) + 1, m), {});
-const THEME_N = countBy('theme'), TYPE_N = countBy('type');
+const phrasesOn = s => s.deck !== 'words';
+const inSelection = (it, s) => (it.kind === 'p') === phrasesOn(s) && (it.kind === 'p' ? s.rows.includes(it.row) : axisIds(s).includes(axisOf(it, s.by)));
+const keyOf = (it, s) => it.kind === 'p' ? it.row : axisOf(it, s.by);    // what "by group" order keeps together
+const selectedItems = s => ALL.filter(it => inSelection(it, s)).map(it => ({...it, key: keyOf(it, s)}));
+const countBy = (items, k) => items.reduce((m, it) => (m[it[k]] = (m[it[k]] || 0) + 1, m), {});
+const THEME_N = countBy(WORD_ITEMS, 'theme'), TYPE_N = countBy(WORD_ITEMS, 'type');
+const ROW_N = {words: countBy(WORD_ITEMS, 'row'), phrases: countBy(PHRASE_ITEMS, 'row')};
+const deckNoun = (s, n) => phrasesOn(s) ? (n === 1 ? 'phrase' : 'phrases') : (n === 1 ? 'word' : 'words');
 const themeBlurb = t => t.topics.map(x => NIHONGO_TOPIC_NAMES[x] || x).join(', ');
 const chip = (attr, id, on, name, n, blurb) => `<button class="chip wide${on ? ' on' : ''}" data-${attr}="${id}" aria-pressed="${on}"><span>${name} <span style="opacity:.55">${n}</span></span><small>${blurb}</small></button>`;
 
@@ -200,7 +290,7 @@ const chip = (attr, id, on, name, n, blurb) => `<button class="chip wide${on ? '
 const CTYPE_ORDER = ['items', 'people', 'long things', 'age', 'minutes', 'hours', 'floors', 'small items'];
 const CTYPE_TESTS = [['small items', /small item/], ['items', /item/], ['people', /person|people/], ['long things', /long thing/], ['age', /year|old/], ['minutes', /minute/], ['hours', /hour/], ['floors', /floor|basement/]];
 const ctype = it => { for (const [n, re] of CTYPE_TESTS) if (re.test(it.en)) return n; return 'other'; };
-const STUDY = {by:'theme', hide:false, q:'', flags:new Set(), open:new Set(), groups:[], api:null, el:null};
+const STUDY = {by:'class', hide:false, q:'', flags:new Set(), open:new Set(), groups:[], api:null, el:null};
 const FLAGS = [['loan', 'Loanwords', it => it.loan], ['sapporo', 'Sapporo', it => it.sapporo], ['mine', 'My selection', it => STUDY.api && inSelection(it, STUDY.api.settings())]];
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
@@ -238,13 +328,17 @@ function studyGroups(items, by) {
   }
   return groups;
 }
-const tileHTML = it => `<button class="wtile" data-sid="${esc(it.sid)}"><span class="k">${it.ja}</span><span class="r">${esc(it.en)}</span></button>`;
+const tileHTML = it => `<button class="wtile" data-sid="${esc(it.sid)}"><span class="k">${it.ja}</span><span class="r">${esc(it.en)}${it.fills ? `<span class="fills">${it.fills.length} fill-ins</span>` : ''}</span></button>`;
 function drawStudy() {
-  const q = STUDY.q.trim().toLowerCase(), flags = [...STUDY.flags];
-  const items = ITEMS.filter(it => (!q || it.ja.replace(/​| /g, '').includes(q) || it.en.toLowerCase().includes(q)) && flags.every(f => FLAGS.find(x => x[0] === f)[2](it)));
+  const q = STUDY.q.trim().toLowerCase(), flags = [...STUDY.flags], s = STUDY.api.settings(), ph = phrasesOn(s);
+  if (ph && (STUDY.by === 'theme' || STUDY.by === 'type')) STUDY.by = 'class';     // phrases group by class only
+  const SRC = ph ? PHRASE_ITEMS : WORD_ITEMS;
+  const items = SRC.filter(it => (!q || it.ja.replace(/​| /g, '').includes(q) || it.en.toLowerCase().includes(q)) && flags.every(f => FLAGS.find(x => x[0] === f)[2](it)));
   STUDY.groups = studyGroups(items, STUDY.by);
   const force = !!q || flags.length > 0;                                 // searching or filtering: open everything that matches
-  STUDY.el.querySelector('.smeta').textContent = `${items.length} of ${ITEMS.length} words` + (STUDY.by === 'weak' ? ' (your weak words are the ones you marked Try again)' : '') + '. Tap a word to flip it.';
+  STUDY.el.querySelector('.smeta').textContent = `${items.length} of ${SRC.length} ${deckNoun(s, SRC.length)}` + (STUDY.by === 'weak' ? ` (your weak ${deckNoun(s, 2)} are the ones you marked Try again)` : '') + (ph ? '. Templates (with ～) get a different word in the slot each time they come up.' : '') + '. Tap a card to flip it.';
+  STUDY.el.querySelectorAll('[data-by=theme],[data-by=type]').forEach(b => { b.style.display = ph ? 'none' : ''; });
+  STUDY.el.querySelector('[data-by=weak]').textContent = ph ? 'Weak phrases' : 'Weak words';
   STUDY.el.classList.toggle('hide-en', STUDY.hide);
   STUDY.el.querySelectorAll('[data-by]').forEach(b => b.classList.toggle('on', b.dataset.by === STUDY.by));
   STUDY.el.querySelector('[data-hide]').classList.toggle('on', STUDY.hide);
@@ -254,7 +348,7 @@ function drawStudy() {
     const inner = g.subs ? g.subs.map(sb => `<div class="subh">${esc(sb.name)} <span class="sc">${sb.items.length}</span></div><div class="stiles">${sb.items.map(tileHTML).join('')}</div>`).join('')
                          : `<div class="stiles">${g.items.map(tileHTML).join('')}</div>`;
     return `<details class="sec" data-gid="${g.id}"${open ? ' open' : ''}><summary><span>${esc(g.name)}</span><span class="sc">${g.items.length}</span><button class="link sp" data-sec="${i}">Practise these</button></summary><div class="sbody">${inner}</div></details>`;
-  }).join('') : `<div class="sempty">${STUDY.by === 'weak' && !q && !flags.length ? 'Nothing here yet. Words you mark Try again will collect here.' : 'No words match.'}</div>`;
+  }).join('') : `<div class="sempty">${STUDY.by === 'weak' && !q && !flags.length ? `Nothing here yet. ${cap(deckNoun(STUDY.api.settings(), 2))} you mark Try again will collect here.` : 'Nothing matches.'}</div>`;
 }
 function renderStudy(el, api) {
   STUDY.api = api; STUDY.el = el;
@@ -286,32 +380,43 @@ const ORDERS = [['row','By group'], ['mixed','Fully mixed']];
 const seg = (field, cur, opts) => '<div class="seg">' + opts.map(([v, label]) =>
   `<button data-set="${field}" data-v="${v}" class="${v === cur ? 'on' : ''}">${label}</button>`).join('') + '</div>';
 
-DrillCore.create({
+let CUR = null;                                                          // current settings, kept by applySettings
+const DRILL = DrillCore.create({
   id: 'nihongo-drill',
   modes: ['read'],   // read only for now (Japanese -> English); other directions can come later
   flow: 'grade',     // Reveal, then Try again / Got it (no Peek)
   study: {label: 'Study', render: renderStudy},   // before a round starts: browse the words, flip to check
   labels: {reveal:'Reveal', missed:'Try again', got:'Got it'},
-  defaults: {mode:'read', order:'row', timer:true, by:'class', rows:['c1'], themes:THEME_IDS.slice(), types:TYPE_IDS.slice()},
+  defaults: {mode:'read', deck:'phrases', order:'row', timer:true, by:'class', rows:['c1'], themes:THEME_IDS.slice(), types:TYPE_IDS.slice()},
   sanitize(s){
     if (!s || !Array.isArray(s.rows)) return null;
     const rows = s.rows.filter(id => ROWS[id]);
     const keep = (list, ids) => Array.isArray(list) ? list.filter(id => ids.includes(id)) : ids.slice();   // settings saved before themes/types existed: all ticked
-    const out = {mode:'read', order: s.order === 'mixed' ? 'mixed' : 'row', timer: s.timer !== false,
+    const out = {mode:'read', deck: s.deck === 'words' ? 'words' : 'phrases', order: s.order === 'mixed' ? 'mixed' : 'row', timer: s.timer !== false,
                  by: ['class', 'theme', 'type'].includes(s.by) ? s.by : 'class', rows, themes: keep(s.themes, THEME_IDS), types: keep(s.types, TYPE_IDS)};
+    if (phrasesOn(out) && !PHRASE_ITEMS.some(it => out.rows.includes(it.row))) out.rows = ['c1'];          // no phrases in the ticked classes
     return axisIds(out).length ? out : null;                                                                // nothing ticked: fall back to the defaults
   },
   fullItems: selectedItems,
   inScope: (it, s) => inSelection(it, s),
   itemFromSid: sid => BY_SID[sid] || null,
+  applySettings(s){
+    CUR = s;
+    document.querySelectorAll('#deckSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === s.deck));
+  },
   brand: () => ['語', 'Nihongo Drill'],
   prompts: {
     write: '',
-    read: 'Recall the meaning of each Japanese word, then reveal to check.',
+    get read(){ return CUR && !phrasesOn(CUR) ? 'Recall the meaning of each Japanese word, then reveal to check.'
+                                              : 'Say what each phrase means, then reveal to check it word by word.'; },
   },
-  view: it => ({front:{text: it.ja, glyph:true}, back:{text: it.en, glyph:false, cls: it.en.length > 24 ? 'xs' : 'sm'}}),
-  tile: it => ({main: it.ja, sub: it.en}),
-  fullHint: (s, n) => `${n} words from your selected groups.`,
+  view(it){
+    if (it.kind !== 'p') return {front:{text: it.ja, glyph:true}, back:{text: it.en, glyph:false, cls: it.en.length > 24 ? 'xs' : 'sm'}};
+    const f = shown(it);
+    return {front:{text: f.ja, glyph:true}, back:{text: f.en, glyph:false, cls: 'xs', subHtml: glossHTML(f.parts)}};
+  },
+  tile: it => { const f = it.kind === 'p' ? (FILL_OF.get(it) || it.base) : it; return {main: f.ja, sub: esc(f.en)}; },
+  fullHint: (s, n) => `${n} ${deckNoun(s, n)} from your selected ${phrasesOn(s) ? 'classes' : 'groups'}.`,
 
   settingsHTML(d){
     const sel = new Set(axisIds(d));
@@ -323,19 +428,23 @@ DrillCore.create({
     </div>`;
     const blocks = d.by === 'theme' ? block('themes', 'Themes', NIHONGO_THEMES.map(t => chip('theme', t.id, sel.has(t.id), t.name, THEME_N[t.id] || 0, themeBlurb(t))).join(''))
                  : d.by === 'type'  ? block('types', 'Word types', NIHONGO_TYPES.map(t => chip('type', t.id, sel.has(t.id), t.name, TYPE_N[t.id] || 0, t.blurb)).join(''))
-                 : SETS.map(g => block(g.id, g.name, g.rows.map(id => chip('row', id, sel.has(id), ROWS[id].name, ROWS[id].items.length, ROWS[id].blurb)).join(''))).join('');
+                 : SETS.map(g => block(g.id, g.name, g.rows.map(id => chip('row', id, sel.has(id), ROWS[id].name, ROW_N.words[id] || 0, ROWS[id].blurb)).join(''))).join('');
+    const phraseBlock = block('classes', 'Classes', SETS[0].rows.map(id => chip('row', id, d.rows.includes(id), ROWS[id].name, ROW_N.phrases[id] || 0, ROWS[id].blurb)).join(''));
     return `
     ${DrillCore.section('What to practise')}
+    <div class="opt"><div><div class="lbl">Practise</div><div class="hint">Phrases: the book's phrases, so words are learnt in use. Words: review the words on their own.</div></div>
+      ${seg('deck', d.deck, [['phrases','Phrases'],['words','Words']])}</div>
+    ${phrasesOn(d) ? phraseBlock : `
     <div class="opt"><div><div class="lbl">Choose by</div><div class="hint">Pick words by the book's classes, by theme (food, family, getting around...) or by word type (verbs, nouns...). Each keeps its own ticks.</div></div>
       ${seg('by', d.by, [['class','Class'],['theme','Theme'],['type','Type']])}</div>
-    ${blocks}
+    ${blocks}`}
     ${DrillCore.section('How the round runs')}
     <div class="opt"><div><div class="lbl">Order</div><div class="hint">By group: finish one shuffled group before the next.</div></div>
       ${seg('order', d.order, ORDERS)}</div>
     <div class="opt"><div><div class="lbl">Timer</div><div class="hint">Times how long you take to reveal each card and shows it in Reveal all.</div></div>
       ${seg('timer', d.timer ? '1' : '0', [['1','On'],['0','Off']])}</div>`;
   },
-  settingsCount: d => ITEMS.filter(it => inSelection(it, d)).length,
+  settingsCount: d => ALL.filter(it => inSelection(it, d)).length,
   onSettingsClick(b, d){
     if (b.dataset.set === 'timer') { d.timer = b.dataset.v === '1'; return; }
     if (b.dataset.set) { d[b.dataset.set] = b.dataset.v; return; }
@@ -351,6 +460,10 @@ DrillCore.create({
     }
     d[A.key] = A.all.filter(id => set.has(id));
   },
+});
+document.getElementById('deckSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; b.blur();
+  if (CUR && b.dataset.v !== CUR.deck) DRILL.setSettings({deck: b.dataset.v});
 });
 </script>
 <script src="../drill-core/switcher.js"></script>
