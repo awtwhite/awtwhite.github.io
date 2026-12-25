@@ -93,6 +93,15 @@
 .explain li b{font-family:var(--face);font-weight:var(--face-w);font-size:17px;margin-right:8px}
 .explain .xsee{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--muted)}
 .explain .xsee button{font:inherit;font-weight:700;font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);cursor:pointer}
+.explain .xback{display:block;margin:0 0 8px;font-weight:800}
+.explain .xgloss{font-size:18px}
+.explain .xgloss .glegend .tap{display:none}
+.explain .xhead .xword{line-height:1.3}
+.wtile{position:relative}
+.wtile .xinfo{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-weight:800;font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.wtile .xinfo:hover,.wtile .xinfo:focus-visible{color:var(--ink);border-color:var(--ink);outline:none}
+.xwbtn{font:inherit;font-weight:800;font-size:15px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);cursor:pointer;margin-top:4px}
+.xwbtn:hover,.xwbtn:focus-visible{background:var(--accent-soft);outline:none}
 .explain .xdraft{font-size:12px;font-weight:700;color:var(--muted);margin-top:10px}
 .wtile .fills{display:block;font-size:12px;font-weight:700;color:var(--muted);opacity:.8;margin-top:3px}
 </style>
@@ -296,47 +305,81 @@ function glossHTML(parts) {
   return `<div class="gloss">${cells}</div><div class="glegend">${legend}<span class="tap">Tap a part to see what it means and how it works</span></div>`;
 }
 
-// ---------- Explain popup: tap a part of the gloss ----------
-// Shows the part's word (its card, or a new word from phrases.js), its verb form, and its grammar note.
+// ---------- Explain popup ----------
+// Opens from a part of the gloss after Reveal, from the "i" on a Study tile, and from Explain in Words review.
+// A part shows its word (a card, or a new word from phrases.js), its verb form and its grammar note. A phrase
+// shows its whole gloss (tap a part to go into it). A word shows the phrases it's used in.
 // The notes are in grammar.js, written by Claude and not yet checked.
-let GLOSS_PARTS = [];                                                   // parts of the card on screen
-const NEW_BY_RAW = {}; WORD_ITEMS.filter(w => w.src === 'new').forEach(w => { NEW_BY_RAW[w.raw] = w; });
+let GLOSS_PARTS = [], CUR_WORD = null;                                    // the card on screen (drill)
+const NEW_BY_RAW = {}; WORD_ITEMS.filter(w => w.src === 'new').forEach(w => w.raw.split(' / ').forEach(r => { NEW_BY_RAW[r] = w; }));
 const TYPE_NAME = Object.fromEntries(NIHONGO_TYPES.map(t => [t.id, t.name]));
 const wordOf = link => !link ? null : link[0] === '+' ? NEW_BY_RAW[link.slice(1)] || null : link.includes(':') ? BY_SID[link] || null : null;
 const noteOf = id => id.startsWith('form:') ? NIHONGO_FORMS[id.slice(5)] : NIHONGO_GRAMMAR[id];
+// Where each word is used: the phrases' own parts, and the fill-ins it makes
+const USES = {};
+const addUse = (w, f) => { if (!w) return; const u = (USES[w.sid] = USES[w.sid] || []); if (!u.some(x => x.ja === f.ja)) u.push(f); };
+PHRASE_ITEMS.forEach(ph => {
+  ph.base.parts.forEach(p => addUse(wordOf(p.link), ph.base));
+  (ph.fills || []).forEach(f => f.parts.filter(p => p.fill || p.link === 'c1:く').forEach(p => addUse(wordOf(p.link), f)));
+});
 function noteHTML(n, id) {
   if (!n) return `<div class="xblock"><p class="xmeta">No note yet for “${esc(id)}”.</p></div>`;
   const ex = (n.examples || []).map(([ja, en]) => `<li><b>${esc(ja)}</b>${esc(en)}</li>`).join('');
   const see = (n.see || []).filter(noteOf).map(x => `<button data-note="${esc(x)}">${esc(noteOf(x).title)}</button>`).join('');
   return `<div class="xblock"><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p>${ex ? `<ul>${ex}</ul>` : ''}${see ? `<div class="xsee">See also ${see}</div>` : ''}</div>`;
 }
-function wordHTML(w) {
-  const where = w.src === 'new' ? (w.tags.includes('added') ? 'added word (not in the book)' : 'new word from the phrase') : ROWS[w.row].name;
+function wordHTML(w, heading) {
+  const where = w.src === 'new' ? (w.tags.includes('added') ? 'added word (not in the book)' : 'new word from a phrase') : ROWS[w.row].name;
   const meta = [TYPE_NAME[w.type], w.vg ? 'group ' + w.vg : '', where].filter(Boolean).join(' · ');
-  return `<div class="xblock"><h3>The word</h3><div class="xword">${w.ja}</div><p>${esc(w.en)}</p><div class="xmeta">${esc(meta)}</div></div>`;
+  return `<div class="xblock"><h3>${heading}</h3><div class="xword">${w.ja}</div><p>${esc(w.en)}</p><div class="xmeta">${esc(meta)}</div></div>`;
 }
-function openExplain(p) {
+function usesHTML(w) {
+  const u = USES[w.sid] || [];
+  if (!u.length) return '<div class="xblock"><h3>In phrases</h3><p class="xmeta">Not in any phrase yet.</p></div>';
+  return `<div class="xblock"><h3>In phrases <span class="xmeta">${u.length}</span></h3><ul>${u.slice(0, 8).map(f => `<li><b>${f.ja}</b>${esc(f.en)}</li>`).join('')}</ul>${u.length > 8 ? `<p class="xmeta">and ${u.length - 8} more</p>` : ''}</div>`;
+}
+const EX = {stack: [], parts: []};                                      // views to go back to; parts of the phrase shown
+function showExplain(html, keep) {
+  if (!keep) EX.stack = [];
+  document.getElementById('exBody').innerHTML = (EX.stack.length ? '<button class="link xback" data-back>‹ Back</button>' : '') + html;
+  document.getElementById('explainOverlay').classList.add('open');
+  document.getElementById('exBody').scrollTop = 0;
+}
+function partHTML(p) {
   const opt = /^\(.*\)$/.test(p.text), t = opt ? p.text.slice(1, -1) : p.text, w = wordOf(p.link);
   const grammar = p.link && !w && !p.link.includes(':') && p.link[0] !== '+' ? p.link : null;
-  document.getElementById('exTitle').textContent = 'Explain';
-  document.getElementById('exBody').innerHTML =
-    `<div class="xhead"><span class="pt ${p.role}">${esc(t)}</span><span class="xrole">${ROLE_NAME[p.role] || p.role}${opt ? ' · optional' : ''}</span></div>`
+  return `<div class="xhead"><span class="pt ${p.role}">${esc(t)}</span><span class="xrole">${ROLE_NAME[p.role] || p.role}${opt ? ' · optional' : ''}</span></div>`
     + `<div class="xhere">Here: ${esc(p.gloss)}</div>`
-    + (w ? wordHTML(w) : '')
+    + (w ? wordHTML(w, 'The word') : '')
     + (p.form ? noteHTML(NIHONGO_FORMS[p.form], 'form:' + p.form) : '')
     + (grammar ? noteHTML(NIHONGO_GRAMMAR[grammar], grammar) : '')
     + (p.form || grammar ? '<div class="xdraft">Notes written by Claude, not yet checked.</div>' : '');
-  document.getElementById('explainOverlay').classList.add('open');
 }
+const openExplain = p => showExplain(partHTML(p));
+function phraseHTML(ph) {
+  EX.parts = ph.base.parts;
+  const fills = ph.fills ? `<div class="xblock"><h3>The ～ is filled with <span class="xmeta">${ph.fills.length}</span></h3><ul>${ph.fills.slice(0, 8).map(f => `<li><b>${f.ja}</b>${esc(f.en)}</li>`).join('')}</ul>${ph.fills.length > 8 ? `<p class="xmeta">and ${ph.fills.length - 8} more</p>` : ''}</div>` : '';
+  return `<div class="xhead"><span class="xword" style="font-size:30px">${ph.ja}</span></div><div class="xhere">${esc(ph.en)} · ${esc(ROWS[ph.row].name)}</div>`
+    + `<div class="xblock"><h3>Word by word</h3><div class="xgloss">${glossHTML(ph.base.parts)}</div></div>` + fills;
+}
+const openPhrase = ph => showExplain(phraseHTML(ph));
+const openWord = w => showExplain(`<div class="xhead"><span class="xword" style="font-size:30px">${w.ja}</span><span class="xrole">${esc(TYPE_NAME[w.type] || '')}</span></div>`
+  + `<div class="xhere">${esc(w.en)}</div><div class="xmeta" style="margin-bottom:10px">${esc([w.vg ? 'Verb group ' + w.vg : '', w.src === 'new' ? (w.tags.includes('added') ? 'Added word (not in the book)' : 'New word from a phrase') : ROWS[w.row].name].filter(Boolean).join(' · '))}</div>` + usesHTML(w));
 document.getElementById('answerSub').addEventListener('click', e => {
-  const b = e.target.closest('.gp'); if (!b || !GLOSS_PARTS[+b.dataset.part]) return;
-  b.blur(); openExplain(GLOSS_PARTS[+b.dataset.part]);
+  const b = e.target.closest('.gp, [data-word]'); if (!b) return;
+  b.blur();
+  if (b.dataset.word !== undefined) { if (CUR_WORD) openWord(CUR_WORD); }
+  else if (GLOSS_PARTS[+b.dataset.part]) openExplain(GLOSS_PARTS[+b.dataset.part]);
 });
 document.getElementById('exBody').addEventListener('click', e => {
-  const b = e.target.closest('[data-note]'); if (!b) return;
-  const n = noteOf(b.dataset.note);
-  document.getElementById('exBody').insertAdjacentHTML('beforeend', noteHTML(n, b.dataset.note));
-  b.remove();
+  const body = document.getElementById('exBody');
+  const n = e.target.closest('[data-note]'), gp = e.target.closest('.gp'), back = e.target.closest('[data-back]');
+  if (n) { body.insertAdjacentHTML('beforeend', noteHTML(noteOf(n.dataset.note), n.dataset.note)); n.remove(); }
+  else if (gp && EX.parts[+gp.dataset.part]) {                          // a part of the phrase shown: go into it
+    const html = body.innerHTML.replace(/^<button class="link xback" data-back>‹ Back<\/button>/, ''), parts = EX.parts;
+    EX.stack.push({html, parts}); showExplain(partHTML(parts[+gp.dataset.part]), true);
+  }
+  else if (back) { const v = EX.stack.pop(); EX.parts = v.parts; showExplain(v.html, true); }
 });
 
 // Settings lists the classes and the counters as two blocks
@@ -405,7 +448,7 @@ function studyGroups(items, by) {
   }
   return groups;
 }
-const tileHTML = it => `<button class="wtile" data-sid="${esc(it.sid)}"><span class="k">${it.ja}</span><span class="r">${esc(it.en)}${it.fills ? `<span class="fills">${it.fills.length} fill-ins</span>` : ''}</span></button>`;
+const tileHTML = it => `<div class="wtile" role="button" tabindex="0" data-sid="${esc(it.sid)}"><span class="k">${it.ja}</span><span class="r">${esc(it.en)}${it.fills ? `<span class="fills">${it.fills.length} fill-ins</span>` : ''}</span><button class="xinfo" data-info aria-label="Explain ${esc(it.raw)}" title="Explain">i</button></div>`;
 function drawStudy() {
   const q = STUDY.q.trim().toLowerCase(), flags = [...STUDY.flags], s = STUDY.api.settings(), ph = phrasesOn(s);
   if (ph && (STUDY.by === 'theme' || STUDY.by === 'type')) STUDY.by = 'class';     // phrases group by class only
@@ -447,7 +490,16 @@ document.getElementById('study').addEventListener('click', e => {
   else if (b.dataset.hide !== undefined) { STUDY.hide = !STUDY.hide; STUDY.el.querySelectorAll('.wtile.flip').forEach(x => x.classList.remove('flip')); drawStudy(); }
   else if (b.dataset.flag) { STUDY.flags.has(b.dataset.flag) ? STUDY.flags.delete(b.dataset.flag) : STUDY.flags.add(b.dataset.flag); drawStudy(); }
   else if (b.dataset.sec !== undefined) { e.preventDefault(); STUDY.api.practice(STUDY.groups[+b.dataset.sec].items); }
-  else if (b.classList.contains('wtile')) b.classList.toggle('flip');
+});
+document.getElementById('study').addEventListener('click', e => {                 // tiles: tap to flip, "i" to explain
+  const info = e.target.closest('[data-info]'), tile = e.target.closest('.wtile'); if (!tile) return;
+  const it = BY_SID[tile.dataset.sid];
+  if (info) { info.blur(); it.kind === 'p' ? openPhrase(it) : openWord(it); }
+  else tile.classList.toggle('flip');
+});
+document.getElementById('study').addEventListener('keydown', e => {
+  const tile = e.target.classList && e.target.classList.contains('wtile') ? e.target : null;
+  if (tile && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tile.classList.toggle('flip'); }
 });
 document.getElementById('study').addEventListener('input', e => { if (e.target.classList.contains('sinput')) { STUDY.q = e.target.value; drawStudy(); } });
 document.getElementById('study').addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.gid) { d.open ? STUDY.open.add(d.dataset.gid) : STUDY.open.delete(d.dataset.gid); } }, true);
@@ -488,7 +540,7 @@ const DRILL = DrillCore.create({
                                               : 'Say what each phrase means, then reveal to check it word by word.'; },
   },
   view(it){
-    if (it.kind !== 'p') return {front:{text: it.ja, glyph:true}, back:{text: it.en, glyph:false, cls: it.en.length > 24 ? 'xs' : 'sm'}};
+    if (it.kind !== 'p') { CUR_WORD = it; return {front:{text: it.ja, glyph:true}, back:{text: it.en, glyph:false, cls: it.en.length > 24 ? 'xs' : 'sm', subHtml: `<button class="xwbtn" data-word>Explain${(USES[it.sid] || []).length ? ' · in ' + USES[it.sid].length + ' phrase' + (USES[it.sid].length > 1 ? 's' : '') : ''}</button>`}}; }
     const f = shown(it); GLOSS_PARTS = f.parts;
     return {front:{text: f.ja, glyph:true, cls: fitCls(f.ja)}, back:{text: f.en, glyph:false, cls: 'xs', subHtml: glossHTML(f.parts)}};
   },
