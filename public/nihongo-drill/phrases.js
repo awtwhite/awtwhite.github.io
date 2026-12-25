@@ -159,23 +159,33 @@ const NIHONGO_PHRASE_PARTS = `
  * NIHONGO_NEW_WORDS: words that are not cards yet (PLAN.md decision 2).
  * Same line format as data.js, plus a tags column:  japanese | english | topic | kind | verb group | word type | tags
  *   tags   phrase   found inside one of the book's phrases
- *          added    NOT in the book: added to fill a template's slot (Sapporo lines, stations, numbers)
+ *          added    NOT in the book: added to fill a template's slot (countries, shops, Sapporo lines, stations, numbers)
  *          sapporo  Sapporo-specific (joins the Sapporo filter, like the ward names)
  * Each goes in the class of the phrase it belongs to. Once checked, they move into data.js and join Words review.
  */
 const NIHONGO_NEW_WORDS = `
 @c1
+にほん|Japan|places|w||noun|added
+アメリカ|America, the USA|places|w||noun|added
+イギリス|Britain, the UK|places|w||noun|added
+オーストラリア|Australia|places|w||noun|added
+カナダ|Canada|places|w||noun|added
+ちゅうごく|China|places|w||noun|added
+かんこく|South Korea|places|w||noun|added
+フランス|France|places|w||noun|added
 ひさしぶり|a long time (since last time)|greetings|w||adj-na|phrase
 にほんご|Japanese (language)|language|w||noun|phrase
 なん / なに|what|language|w||noun|phrase
 します|do; (with に) decide on, have|verbs|w|3|verb|phrase
 そう|so, that way|conversation|w||adverb|phrase
-めしあがります|eat, drink (honorific)|restaurant|w|1|verb|phrase
+めしあがります|eat, drink (honorific)|verbs|w|1|verb|phrase
 できます|be done, be ready; can do|verbs|w|2|verb|phrase
 @c2
 しつれい|rude, impolite|conversation|w||adj-na|phrase
 すみます|live (in a place)|verbs|w|1|verb|phrase
 かいます|buy|verbs|w|1|verb|phrase
+コンビニ|convenience store|shopping|w||noun|added
+スーパー|supermarket|shopping|w||noun|added
 @c3
 おちゃ|tea, green tea|drinks|w||noun|phrase
 いれます|make, pour (tea); put in|verbs|w|2|verb|phrase
@@ -230,8 +240,8 @@ const NIHONGO_NEW_WORDS = `
  *
  * Fillers can be deck cards or new words (NIHONGO_NEW_WORDS), by id. The filled phrase keeps the book's
  * spacing (カレーに します).
- * ～じん has no fillers: the book has no country names. It stays as written (a to-do for later scans).
- * ～せん, ～ばんせん and ～いき are filled with words that are NOT from the book (tagged "added").
+ * ～じん, ～せん, ～ばんせん and ～いき are filled with words that are NOT from the book (tagged "added"), as are the
+ * shops in ～で かいました. Raw meats (topic "groceries") don't fill the restaurant templates.
  */
 const NIHONGO_SLOTS = {
   'c1:～に します': {
@@ -240,7 +250,7 @@ const NIHONGO_SLOTS = {
       {topics: ['food', 'drinks']},
       {words: ['c1:セット', 'c1:たんぴん']},
     ],
-    say: {'c1:セット': 'the set', 'c1:たんぴん': 'it on its own (not the set)', 'c1:なまビール': 'a draft beer',
+    say: {'c3:おちゃ': 'green tea', 'c1:セット': 'the set', 'c1:たんぴん': 'it on its own (not the set)', 'c1:なまビール': 'a draft beer',
           'c7:こんぶ': 'kelp (rice ball)', 'c7:たらこ': 'cod roe (rice ball)', 'c7:うめ': 'plum (rice ball)',
           'c7:おにぎり': 'a rice ball', 'c7:チョコレートケーキ': 'the chocolate cake', 'c7:チーズケーキ': 'the cheesecake'},
   },
@@ -249,10 +259,12 @@ const NIHONGO_SLOTS = {
     groups: [
       {topics: ['food', 'drinks']},
       {words: ['c1:セット', 'c7:スプーン', 'c7:はし']},
-      {words: ['n1:ひとつ', 'n1:ふたつ', 'n1:みっつ', 'n1:よっつ', 'n1:いつつ']},
+      {words: ['n1:ひとつ', 'n1:ふたつ', 'n1:みっつ', 'n1:よっつ', 'n1:いつつ', 'n1:むっつ', 'n1:ななつ', 'n1:やっつ', 'n1:ここのつ', 'n1:とお']},
     ],
-    say: {'c1:セット': 'the set', 'c1:なまビール': 'a draft beer', 'c7:スプーン': 'a spoon', 'c7:おにぎり': 'a rice ball',
-          'n1:ひとつ': 'one', 'n1:ふたつ': 'two', 'n1:みっつ': 'three', 'n1:よっつ': 'four', 'n1:いつつ': 'five'},
+    say: {'c3:おちゃ': 'green tea', 'c1:セット': 'the set', 'c1:なまビール': 'a draft beer', 'c7:スプーン': 'a spoon', 'c7:おにぎり': 'a rice ball',
+          'c7:こんぶ': 'kelp (rice ball)', 'c7:たらこ': 'cod roe (rice ball)', 'c7:うめ': 'plum (rice ball)',
+          'n1:ひとつ': 'one', 'n1:ふたつ': 'two', 'n1:みっつ': 'three', 'n1:よっつ': 'four', 'n1:いつつ': 'five',
+          'n1:むっつ': 'six', 'n1:ななつ': 'seven', 'n1:やっつ': 'eight', 'n1:ここのつ': 'nine', 'n1:とお': 'ten'},
   },
   'c2:～に すんでいます': {
     en: 'I live in {x}',
@@ -270,11 +282,18 @@ const NIHONGO_SLOTS = {
   'c2:～で かいました': {
     en: 'I bought it at {x}',
     groups: [
-      {words: ['c2:えき', 'c6:ゆうびんきょく']},
+      {words: ['c2:えき', 'c6:ゆうびんきょく', 'c2:コンビニ', 'c2:スーパー']},
       {words: ['c4:クレジットカード', 'c7:Suica'], en: 'I bought it with {x}',
        parts: {'で': ['with (paying by)', 'de-means']}},
     ],
-    say: {'c2:えき': 'the station', 'c6:ゆうびんきょく': 'the post office', 'c4:クレジットカード': 'a credit card', 'c7:Suica': 'Suica'},
+    say: {'c2:えき': 'the station', 'c6:ゆうびんきょく': 'the post office', 'c2:コンビニ': 'the convenience store', 'c2:スーパー': 'the supermarket', 'c4:クレジットカード': 'a credit card', 'c7:Suica': 'Suica'},
+  },
+  'c1:～じん': {
+    en: '{x}',
+    groups: [{words: ['c1:にほん', 'c1:アメリカ', 'c1:イギリス', 'c1:オーストラリア', 'c1:カナダ', 'c1:ちゅうごく', 'c1:かんこく', 'c1:フランス']}],
+    say: {'c1:にほん': 'a Japanese person', 'c1:アメリカ': 'an American', 'c1:イギリス': 'a British person',
+          'c1:オーストラリア': 'an Australian', 'c1:カナダ': 'a Canadian', 'c1:ちゅうごく': 'a Chinese person',
+          'c1:かんこく': 'a Korean person', 'c1:フランス': 'a French person'},
   },
   'c1:～さい': {
     en: '{x}',

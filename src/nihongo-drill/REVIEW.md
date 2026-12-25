@@ -2,10 +2,12 @@
 
 Data typed in or written by Claude that needs a human check against the book (or common sense). Tick an item when it's checked; if you change your mind about something, note what was decided and when in **Decided** at the bottom.
 
-To see the data as you check it:
+**The easiest way to check: the review page**, `/nihongo-drill/review.html` (with the dev server running: http://localhost:4321/nihongo-drill/review.html). It shows everything below, with the phrase parts coloured, and lets you mark each item good or bad and suggest a change. Marks are saved in the browser; **Copy notes** gives a list to paste back to Claude, who updates the data and records the decisions here.
+
+From the command line:
 
 - `node src/nihongo-drill/tools/check-phrases.cjs`: checks the phrase tagging is consistent, and lists the grammar notes needed.
-- `node src/nihongo-drill/tools/expand-slots.cjs`: prints every filled phrase with its English (110 so far).
+- `node src/nihongo-drill/tools/expand-slots.cjs`: prints every filled phrase with its English (119 so far).
 
 Both should end with `OK`. Run them again after any change to `data.js` or `phrases.js`.
 
@@ -13,29 +15,29 @@ Both should end with `OK`. Run them again after any change to `data.js` or `phra
 
 Typed in by hand from the scan of *はじめての にほんごくらす 2*.
 
-- [ ] Read the whole word list against the book, class by class (Japanese and English).
-- [ ] 区: the book's English says "word"; written as **"ward"**.
-- [ ] ２わりびき: the book says "2% discount"; written as **"20% off"** (2割引 is 20% off).
-- [ ] 10% and 10%びき: the book prints only "10%"; written out in kana from its romaji (じゅっ·パーセント, じゅっ·パーセントびき).
-- [ ] Counters: the book gives only numerals; the English was written to say which counter ("1 person", "1 long thing", "1 year old", "10th floor"...).
+- [ ] Read the whole word list against the book, class by class (Japanese and English). **Nouns done** (168); still to check: verbs, adjectives, adverbs, connectors, phrases and counters (187).
+- [x] 区: the book's English says "word"; written as **"ward"**.
+- [x] ２わりびき: the book says "2% discount"; written as **"20% off"** (2割引 is 20% off).
+- [x] 10% and 10%びき: the book prints only "10%"; written out in kana from its romaji (じゅっ·パーセント, じゅっ·パーセントびき).
+- [x] Counters: the book gives only numerals; the English was written to say which counter ("1 person", "1 long thing", "1 year old", "10th floor"...).
 
 ## 2. Word types and themes (`data.js`)
 
 Pre-filled from topic, kind and word ending, then hand-corrected.
 
-- [ ] Word types: 168 nouns, 34 verbs, 11 い-adjectives, 7 な-adjectives, 8 adverbs, 7 connectors, 27 phrases, 93 counters. Easiest to check on the Study page, Type view.
+- [ ] Word types: 168 nouns (**checked**), 34 verbs, 11 い-adjectives, 7 な-adjectives, 8 adverbs, 7 connectors, 27 phrases, 93 counters. Easiest to check on the Study page, Type view.
 - [ ] Themes: each of the 30 topic tags sits in one of the 12 themes (`NIHONGO_THEMES`). Study page, Theme view.
-- [ ] Counter sub-groups (items, people, long things, age...) are worked out from the English: check each counter lands in the right one.
+- [x] Counter sub-groups (items, people, long things, age...) are worked out from the English: check each counter lands in the right one.
 
 ## 3. Phrase parts (`phrases.js`, `NIHONGO_PHRASE_PARTS`)
 
 The 27 book phrases split into parts, each with a gloss in context, a role, a link and a verb form.
 
 - [ ] Read every part's **gloss** (what it means in that phrase).
-- [ ] Verb endings stay attached (かいました is one part; the forms popup explains ました). Or split them into their own parts?
-- [ ] The polite お is split off only where the word is used without it too (お·いくつ, (お)·ひさしぶり); it stays attached in おねがい, おめしあがり, おつけします.
-- [ ] いらっしゃいませ is kept whole, not split into its grammar.
-- [ ] Suffix cards (～じん, ～さい, ～せん, ～ばんせん, ～いき, ～ください) link to grammar notes, not to new word cards.
+- [x] Verb endings stay attached (かいました is one part; the forms popup explains ました). Or split them into their own parts?
+- [x] The polite お is split off only where the word is used without it too (お·いくつ, (お)·ひさしぶり); it stays attached in おねがい, おめしあがり, おつけします.
+- [x] いらっしゃいませ is kept whole, not split into its grammar.
+- [x] Suffix cards (～じん, ～さい, ～せん, ～ばんせん, ～いき, ～ください) link to grammar notes, not to new word cards.
 - [ ] Glosses that explain rather than translate: ありました "(it) was there: found it", いました "(they) were there: found them", けっこう "fine as it is: no need".
 
 ## 4. New words from the phrases (`phrases.js`, `NIHONGO_NEW_WORDS`, tagged `phrase`)
@@ -58,11 +60,13 @@ The 27 book phrases split into parts, each with a gloss in context, a role, a li
 Run `expand-slots.cjs` and read the list.
 
 - [ ] Every filled phrase makes sense, and its English reads well.
-- [ ] ～に します includes raw meats (ぎゅうにく, ぶたにく, とりにく), which read oddly in a restaurant. Keep or drop?
-- [ ] ～で かいました has only two places (えき, ゆうびんきょく): the deck has no shops. Add コンビニ (not in the book) or wait for more scans?
-- [ ] ～ください takes ひとつ to いつつ only. Go up to とお?
-- [ ] ～さい is filled with the book's age cards as whole phrases (they already end in さい).
-- [ ] ～じん has no fillers: the book has no countries. Leave until more scans, or add some?
+- [x] ～に します included raw meats: now left out of the restaurant templates, and moved to topic "groceries".
+- [x] ～で かいました had no shops: added コンビニ and スーパー.
+- [x] Added shops コンビニ (convenience store) and スーパー (supermarket): right words and English?
+- [x] ～ください now goes up to とお.
+- [x] ～さい is filled with the book's age cards as whole phrases (they already end in さい).
+- [x] ～じん had no fillers: added eight countries.
+- [x] Added countries for ～じん (にほん, アメリカ, イギリス, オーストラリア, カナダ, ちゅうごく, かんこく, フランス): right ones, and the English ("a Japanese person", "an American"...)?
 
 ## 7. Grammar notes (`grammar.js`, build step 4: not written yet)
 
@@ -70,4 +74,9 @@ Run `expand-slots.cjs` and read the list.
 
 ## Decided
 
-Record decisions here as items are checked, with the date, e.g. *2026-12-24: raw meats kept in ～に します (fine for choosing a dish's meat).*
+Record decisions here as items are checked, with the date.
+
+- **2026-12-24:** all **nouns & pronouns** in the book's word list (168) are good: Japanese, English, type and theme. That includes the deliberate changes 区 = "ward", ２わりびき = "20% off", and the two 10% entries written in kana. The review page no longer shows them ("Show approved" lists them). Nouns among the new and added words (sections 4 and 5) are still to check.
+- **2026-12-24:** the counters' descriptive English ("1 person", "1 long thing"...) and the counter sub-groups are good.
+- **2026-12-25:** Claude went through everything still to check (not against the book) and flagged 7 items, all accepted and fixed: verb groups filled in for あります 1, います 2, きがえます 2 (the book doesn't mark them); めしあがります moved to topic "verbs" (it was "restaurant"); こんぶ / たらこ / うめ ください now say "(rice ball)", as in ～に します. The other items Claude thought looked right are hidden on the review page ("Show Claude-checked") but are still not checked against the book. The 10 questions on the page are still open.
+- **2026-12-25:** questions answered. Kept as they are: verb endings stay attached, the polite お rule, いらっしゃいませ whole, suffix cards link to grammar notes, ～さい filled with whole age cards. Changed: raw meats are out of the restaurant templates and moved to a new topic "groceries" (Shopping theme); two shops added (コンビニ, スーパー); ～ください goes up to とお; ～じん filled with eight added countries. The added countries and shops were then checked good. Still open: more stations.

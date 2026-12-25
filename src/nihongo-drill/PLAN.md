@@ -187,13 +187,13 @@ Covers 11b and 11c, plus the part of 11a that colours the gloss. Decided in Q&A 
 5. **The template is the card; the slot changes.** Each template is one card in the deck. Each time it's shown, a different fitting word fills the slot. Stats are kept for the template and for each slot word.
 6. **Words that fit no template** (for example most vegetables and classroom items) stay in Words review only. The Study page lists the words with no phrase yet, as a to-do for later scans.
 7. **Aim:** every word appears in at least one phrase, and common words in two or three, as the book's material allows.
-7a. **Slot fillers** (build step 2, in `phrases.js` as `NIHONGO_SLOTS`; 8 templates, 110 filled phrases):
-    - ～に します and ～ください: foods and drinks, the set, single item, spoon, chopsticks; ください also takes ひとつ-いつつ.
+7a. **Slot fillers** (build step 2, in `phrases.js` as `NIHONGO_SLOTS`; 9 templates, 119 filled phrases):
+    - ～に します and ～ください: foods and drinks, the set, single item, spoon, chopsticks; ください also takes ひとつ-とお. Raw meats (ぎゅうにく, ぶたにく, とりにく) are left out: they moved to a new topic, "groceries" (Shopping theme).
     - ～に すんでいます: the ten Sapporo wards (+ く), and kinds of home (アパート, マンション, いっこだて, りょう).
-    - ～で かいました: places (station, post office) with で meaning "at", and ways to pay (credit card, Suica) with で meaning "with". The gloss of で changes with the filler.
+    - ～で かいました: places (station, post office, and the added shops コンビニ and スーパー) with で meaning "at", and ways to pay (credit card, Suica) with で meaning "with". The gloss of で changes with the filler.
     - ～さい: filled with the book's age counter cards as whole phrases (they already end in さい).
     - ～せん, ～ばんせん, ～いき: filled with words **not from the book**, tagged `added`: the three Sapporo subway lines, the numbers 1-10, and stations and terminals (Sapporo, the subway termini, New Chitose Airport, Teine).
-    - ～じん: no fillers (the book has no countries). It stays as written, a to-do for later scans.
+    - ～じん: filled with eight added countries (にほん, アメリカ, イギリス, オーストラリア, カナダ, ちゅうごく, かんこく, フランス).
     - Filled phrases keep the book's spacing (カレーに します).
 
 ### Phrase card
