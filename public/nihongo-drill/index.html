@@ -13,6 +13,8 @@
    Sized so a 9-character word fits on one line: that is 95% of the list; only longer phrases wrap.
    The card text area is min(680px, 100vw - 80px) wide, and 9.2 allows a little slack. */
 .romaji.glyph,.romaji.glyph.len1,.romaji.glyph.len2,.romaji.glyph.len3{font-size:min(4.6rem,calc((100vw - 100px) / 9.2));line-height:1.25}
+/* Phrases: each one sized to fit on one line (fit-N = its width in ems, set by the app), never bigger than a word */
+.romaji.glyph.fit{font-size:min(4.6rem,calc((min(680px, 100vw - 80px) - 16px) / var(--n)));white-space:nowrap}
 /* Japanese breaks only at the marked points; if one part is wider than the line it may still break inside it */
 .romaji.glyph,#grid .tile .k,.wchip .kh{word-break:keep-all;overflow-wrap:anywhere}
 /* Reveal all: bigger tiles, three per row (two on phones), every word at one size so none wraps.
@@ -239,6 +241,10 @@ PHRASE_ITEMS.forEach(it => {
 // The filled version of a card, fixed for that card object (so re-renders, and its tile in Review round, match).
 // A card shown again is a new object, so it gets a new filler; the last filler of each template isn't repeated.
 const FILL_OF = new WeakMap(), LAST_FILL = {};
+// Phrase fronts: a class per width (in ems: kana 1, Latin 0.55; break markers take no room) so each fits one line
+const emOf = t => [...t.replace(/[\u200B]/g, '')].reduce((n, c) => n + (c === ' ' || c === '\u00A0' ? 0.3 : c.charCodeAt(0) < 0x2E80 ? 0.55 : 1), 0);
+const fitCls = t => 'fit fit-' + Math.max(9, Math.ceil(emOf(t)));
+document.head.insertAdjacentHTML('beforeend', '<style>' + Array.from({length: 24}, (_, i) => `.fit-${i + 9}{--n:${i + 9.4}}`).join('') + '</style>');
 function shown(it) {
   if (!it.fills) return it.base;
   let f = FILL_OF.get(it);
@@ -413,7 +419,7 @@ const DRILL = DrillCore.create({
   view(it){
     if (it.kind !== 'p') return {front:{text: it.ja, glyph:true}, back:{text: it.en, glyph:false, cls: it.en.length > 24 ? 'xs' : 'sm'}};
     const f = shown(it);
-    return {front:{text: f.ja, glyph:true}, back:{text: f.en, glyph:false, cls: 'xs', subHtml: glossHTML(f.parts)}};
+    return {front:{text: f.ja, glyph:true, cls: fitCls(f.ja)}, back:{text: f.en, glyph:false, cls: 'xs', subHtml: glossHTML(f.parts)}};
   },
   tile: it => { const f = it.kind === 'p' ? (FILL_OF.get(it) || it.base) : it; return {main: f.ja, sub: esc(f.en)}; },
   fullHint: (s, n) => `${n} ${deckNoun(s, n)} from your selected ${phrasesOn(s) ? 'classes' : 'groups'}.`,

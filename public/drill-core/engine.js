@@ -4,7 +4,7 @@
  *
  * Usage: DrillCore.create(config). See public/eigo-drill/index.html for a full example.
  *
- * view() back may also carry `cls` (extra class on the answer, e.g. 'sm' for smaller text) and `sub`
+ * view() front may carry `cls` (extra classes on the front text, e.g. to size it). back may also carry `cls` (extra class on the answer, e.g. 'sm' for smaller text) and `sub`
  * (a second answer line; only shown if the page has an element with id=answerSub). `subHtml` instead of `sub`
  * puts HTML in that line (the app escapes it), e.g. a coloured word-by-word gloss.
  *
@@ -286,7 +286,7 @@ function create(cfg){
         sub.textContent = `${total} cards · ${missItems().length} to review. ${grade ? `Press ${L.revealAll} to see how you did.` : 'Press Next to reveal all and check your page.'}`;
       } else {
         const it = S.deck[S.idx], v = cfg.view(it, reading, settings);
-        romaji.className = 'romaji' + (v.front.glyph ? ' glyph' + frontLen(v.front.text) : v.front.text.length > 5 ? ' long' : '');
+        romaji.className = 'romaji' + (v.front.glyph ? ' glyph' + frontLen(v.front.text) : v.front.text.length > 5 ? ' long' : '') + (v.front.cls ? ' ' + v.front.cls : '');
         romaji.textContent = v.front.text;
         sub.textContent = '';
         $('rowtag').textContent = v.rowTag || '';
