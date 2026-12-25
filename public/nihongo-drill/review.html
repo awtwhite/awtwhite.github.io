@@ -140,6 +140,7 @@ table.pt-t .lk{color:var(--muted);font-size:12.5px}
 
 <script src="data.js"></script>
 <script src="phrases.js"></script>
+<script src="grammar.js"></script>
 <script>
 // ---------- Data ----------
 const strip = s => s.split('·').join('');
@@ -202,7 +203,7 @@ const NEEDS_YOU = {
   'word:c2:コンビニ': 'Added for ～で かいました (2026-12-25). Right word and English?',
   'word:c2:スーパー': 'Added for ～で かいました (2026-12-25). Right word and English?',
 };
-const claudeOk = id => !id.startsWith('q:') && !NEEDS_YOU[id];
+const claudeOk = id => !id.startsWith('q:') && !id.startsWith('note:') && !NEEDS_YOU[id];   // Claude's own notes always need you
 let SHOW_CLAUDE = false;
 
 // Deliberate changes and questions (REVIEW.md), shown as their own items
@@ -326,6 +327,13 @@ function render() {
       return `<div class="grp"><h3>${esc(strip(BY_ID[tid].ja))} <span class="count"><span class="gcount"></span>${esc(BY_ID[tid].en)}</span>${bulk}</h3>` +
         f.map(x => item(x.id, 'slots', `${x.ja} = ${x.en}`,
           `<div class="main"><span>${partsHTML(x.parts)}</span><span class="en">${esc(x.en)}</span><span class="meta">${tags([x.filler.src === 'new' && [x.filler.tags.join(', ')]])}</span></div>`)).join('') + '</div>'; }).join(''));
+  // 7. Grammar notes (the popup)
+  const noteBody = n => `<div class="main" style="display:block"><div><b>${esc(n.title)}</b></div><div style="margin:4px 0">${esc(n.body)}</div>`
+    + `<div class="meta" style="display:block">${(n.examples || []).map(([ja, en]) => `<span class="ja" style="font-size:16px">${esc(ja)}</span> ${esc(en)}`).join('<br>')}</div>`
+    + (n.see ? `<div class="meta">${tags(n.see.map(x => 'see ' + x))}</div>` : '') + '</div>';
+  html += section('notes', '7. Grammar notes', 'What the tap-to-explain popup shows for particles, endings and verb forms. <b>Written by Claude, not checked.</b> Check the explanation and the examples.',
+    `<div class="grp"><h3>Particles, endings and set phrases${bulk}</h3>` + Object.entries(NIHONGO_GRAMMAR).map(([id, n]) => item('note:' + id, 'notes', n.title, noteBody(n))).join('') + '</div>'
+    + `<div class="grp"><h3>Verb forms${bulk}</h3>` + Object.entries(NIHONGO_FORMS).map(([id, n]) => item('note:form:' + id, 'notes', n.title, noteBody(n))).join('') + '</div>');
   const hidden = Object.values(CLAUDE_HIDDEN).reduce((a, b) => a + b, 0);
   html = `<div class="banner"><b>Claude's first pass (${CLAUDE_DATE}):</b> ${SHOW_CLAUDE ? 'showing everything; items Claude found fine are tagged.' :
     `${hidden} items looked right and are hidden. What's left needs you: the questions, and items with a reason in pink.`}

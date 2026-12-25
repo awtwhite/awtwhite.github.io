@@ -1,6 +1,6 @@
 // Checks public/nihongo-drill/phrases.js against data.js: every book phrase is tagged, the parts rebuild
 // each phrase exactly, every link points to a real card or new word, roles and forms are known, and the new
-// words have valid topics, types, verb groups and tags. Prints the grammar notes the popup will need.
+// words have valid topics, types, verb groups and tags. Checks grammar.js has a note for every link and form.
 //   node src/nihongo-drill/tools/check-phrases.cjs        (from the repo root; optional arg: the app folder)
 const fs = require('fs'), vm = require('vm');
 const dir = process.argv[2] || require('path').join(__dirname, '../../../public/nihongo-drill'), ctx = {};
@@ -40,4 +40,14 @@ Object.values(neu).forEach(w => { const raw = (ctx.NIHONGO_NEW_WORDS.split('\n')
   if (tags.includes('phrase') && !w.ja.split(' / ').some(j => used.has(j.split('·').join('')))) err('phrase word not used in a phrase ' + w.ja);
   if (tags.includes('phrase') === tags.includes('added')) err('needs exactly one of phrase / added ' + w.ja); });
 console.log(`phrases tagged: ${done.size}, new words: ${Object.keys(neu).length}, grammar notes needed (${notes.size}): ${[...notes].sort().join(', ')}`);
+// grammar.js: every linked note and every form used has a note, and "see" links point at real notes
+load('grammar.js');
+const G = ctx.NIHONGO_GRAMMAR, F = ctx.NIHONGO_FORMS;
+notes.forEach(id => { if (!G[id]) err('no grammar note for ' + id); });
+FORMS.forEach(id => { if (!F[id]) err('no form note for ' + id); });
+Object.entries({...G, ...Object.fromEntries(Object.entries(F).map(([k, v]) => ['form:' + k, v]))}).forEach(([id, n]) => {
+  if (!n.title || !n.body) err('note missing title or body: ' + id);
+  (n.see || []).forEach(x => { if (!(x.startsWith('form:') ? F[x.slice(5)] : G[x])) err(`note ${id} sees unknown ${x}`); });
+});
+console.log(`grammar notes: ${Object.keys(G).length}, form notes: ${Object.keys(F).length}`);
 console.log(errs ? errs + ' error(s)' : 'OK');

@@ -63,17 +63,37 @@
 :root{--r-n:#1f5fa8;--r-v:#b3261e;--r-adj:#2e7d32;--r-adv:#8a5a00;--r-p:#7b2cbf;--r-cop:#5f6b7a;--r-fix:#a0436f;--r-slot:#86707b}
 @media (prefers-color-scheme:dark){:root{--r-n:#7fb2f0;--r-v:#ff8a80;--r-adj:#7bd389;--r-adv:#f0b955;--r-p:#c79bff;--r-cop:#a8b3c2;--r-fix:#f08cbb;--r-slot:#b49ca8}}
 .answer-sub.html{white-space:normal;color:var(--ink);min-height:0}
-.gloss{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px 16px;margin-top:6px}
-.gp{display:flex;flex-direction:column;align-items:center;max-width:11em}
+.gloss{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:4px 4px;margin-top:6px}
+.gp{display:flex;flex-direction:column;align-items:center;max-width:7.5em}
 .gp .pt{font-family:var(--face);font-weight:var(--face-w);font-size:1.45em;line-height:1.3;padding:0 2px;border-bottom:3px solid currentColor}
 .gp small{color:var(--muted);font-size:.72em;font-weight:700;line-height:1.25;margin-top:4px;text-align:center}
 .gp.opt{opacity:.7}
+@media (max-width:560px){.gloss{gap:2px 0}.gp{padding:3px 3px;max-width:6.2em}.gp .pt{font-size:1.15em}.gp small{font-size:.68em}}
 .pt.n{color:var(--r-n)} .pt.v{color:var(--r-v)} .pt.adj-i,.pt.adj-na{color:var(--r-adj)} .pt.adv{color:var(--r-adv)}
 .pt.p{color:var(--r-p);border-bottom-style:double;border-bottom-width:4px}
 .pt.cop{color:var(--r-cop)} .pt.pre,.pt.suf,.pt.exp{color:var(--r-fix)} .pt.slot{color:var(--r-slot)}
 .pt.fill{border-bottom-style:dotted}
 .glegend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:12px;font-size:.62em;font-weight:700;color:var(--muted)}
 .glegend i{display:inline-block;width:9px;height:9px;border-radius:2px;background:currentColor;margin-right:4px;vertical-align:0}
+/* Tap a part of the gloss to explain it (popup) */
+.gp{font:inherit;background:none;border:0;padding:4px 5px;border-radius:6px;cursor:pointer;color:inherit}
+.gp:hover,.gp:focus-visible{background:var(--accent-soft);outline:none}
+.glegend .tap{flex-basis:100%;text-align:center;opacity:.8}
+.explain .xhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:2px 0 4px}
+.explain .xhead .pt{font-family:var(--face);font-weight:var(--face-w);font-size:34px;line-height:1.3;border-bottom:3px solid currentColor}
+.explain .xrole{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.explain .xhere{font-weight:700;color:var(--muted);margin-bottom:10px}
+.explain .xblock{border-top:1px solid var(--line);padding:12px 0 4px}
+.explain h3{margin:0 0 6px;font-size:17px}
+.explain p{margin:0 0 8px;line-height:1.5}
+.explain .xword{font-family:var(--face);font-weight:var(--face-w);font-size:22px}
+.explain .xmeta{color:var(--muted);font-weight:700;font-size:13px}
+.explain ul{margin:4px 0 8px;padding-left:18px}
+.explain li{margin:3px 0}
+.explain li b{font-family:var(--face);font-weight:var(--face-w);font-size:17px;margin-right:8px}
+.explain .xsee{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.explain .xsee button{font:inherit;font-weight:700;font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);cursor:pointer}
+.explain .xdraft{font-size:12px;font-weight:700;color:var(--muted);margin-top:10px}
 .wtile .fills{display:block;font-size:12px;font-weight:700;color:var(--muted);opacity:.8;margin-top:3px}
 </style>
 </head>
@@ -147,6 +167,13 @@
   </div>
 </div>
 
+<div class="overlay" id="explainOverlay">
+  <div class="panel explain" role="dialog" aria-modal="true" aria-labelledby="exTitle">
+    <div class="phead"><h2 id="exTitle">Explain</h2><button class="link" data-close>Close ✕</button></div>
+    <div class="pbody" id="exBody"></div>
+  </div>
+</div>
+
 <div class="overlay" id="overlay">
   <div class="panel fixedfoot" role="dialog" aria-modal="true" aria-labelledby="sTitle">
     <div class="phead"><h2 id="sTitle">Settings</h2><button class="link" data-close>Close ✕</button></div>
@@ -161,6 +188,7 @@
 <script src="../drill-core/engine.js"></script>
 <script src="data.js"></script>
 <script src="phrases.js"></script>
+<script src="grammar.js"></script>
 <script>
 // ---------- Words and phrases (parsed from data.js and phrases.js) ----------
 // Line format: japanese | english | topic | kind (w/p/c) | verb group | word type [| tags]. "@id" starts a group.
@@ -259,14 +287,57 @@ const ROLE_NAME = {n: 'noun', v: 'verb', 'adj-i': 'adjective', 'adj-na': 'adject
 const ROLE_SWATCH = {'adj-na': 'adj-i'};                                   // one colour for both adjectives
 function glossHTML(parts) {
   const roles = [];
-  const cells = parts.map(p => {
+  const cells = parts.map((p, i) => {
     const opt = /^\(.*\)$/.test(p.text), t = opt ? p.text.slice(1, -1) : p.text;
     const r = ROLE_SWATCH[p.role] || p.role; if (!roles.includes(r)) roles.push(r);
-    return `<span class="gp${opt ? ' opt' : ''}" title="${ROLE_NAME[p.role] || p.role}${opt ? ' (optional)' : ''}"><span class="pt ${p.role}${p.fill ? ' fill' : ''}">${esc(t)}</span><small>${esc(p.gloss)}</small></span>`;
+    return `<button class="gp${opt ? ' opt' : ''}" data-part="${i}" title="${ROLE_NAME[p.role] || p.role}${opt ? ' (optional)' : ''}: tap to explain"><span class="pt ${p.role}${p.fill ? ' fill' : ''}">${esc(t)}</span><small>${esc(p.gloss)}</small></button>`;
   }).join('');
   const legend = roles.map(r => `<span class="pt ${r}" style="border:0"><i></i>${ROLE_NAME[r]}</span>`).join('');
-  return `<div class="gloss">${cells}</div><div class="glegend">${legend}</div>`;
+  return `<div class="gloss">${cells}</div><div class="glegend">${legend}<span class="tap">Tap a part to see what it means and how it works</span></div>`;
 }
+
+// ---------- Explain popup: tap a part of the gloss ----------
+// Shows the part's word (its card, or a new word from phrases.js), its verb form, and its grammar note.
+// The notes are in grammar.js, written by Claude and not yet checked.
+let GLOSS_PARTS = [];                                                   // parts of the card on screen
+const NEW_BY_RAW = {}; WORD_ITEMS.filter(w => w.src === 'new').forEach(w => { NEW_BY_RAW[w.raw] = w; });
+const TYPE_NAME = Object.fromEntries(NIHONGO_TYPES.map(t => [t.id, t.name]));
+const wordOf = link => !link ? null : link[0] === '+' ? NEW_BY_RAW[link.slice(1)] || null : link.includes(':') ? BY_SID[link] || null : null;
+const noteOf = id => id.startsWith('form:') ? NIHONGO_FORMS[id.slice(5)] : NIHONGO_GRAMMAR[id];
+function noteHTML(n, id) {
+  if (!n) return `<div class="xblock"><p class="xmeta">No note yet for “${esc(id)}”.</p></div>`;
+  const ex = (n.examples || []).map(([ja, en]) => `<li><b>${esc(ja)}</b>${esc(en)}</li>`).join('');
+  const see = (n.see || []).filter(noteOf).map(x => `<button data-note="${esc(x)}">${esc(noteOf(x).title)}</button>`).join('');
+  return `<div class="xblock"><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p>${ex ? `<ul>${ex}</ul>` : ''}${see ? `<div class="xsee">See also ${see}</div>` : ''}</div>`;
+}
+function wordHTML(w) {
+  const where = w.src === 'new' ? (w.tags.includes('added') ? 'added word (not in the book)' : 'new word from the phrase') : ROWS[w.row].name;
+  const meta = [TYPE_NAME[w.type], w.vg ? 'group ' + w.vg : '', where].filter(Boolean).join(' · ');
+  return `<div class="xblock"><h3>The word</h3><div class="xword">${w.ja}</div><p>${esc(w.en)}</p><div class="xmeta">${esc(meta)}</div></div>`;
+}
+function openExplain(p) {
+  const opt = /^\(.*\)$/.test(p.text), t = opt ? p.text.slice(1, -1) : p.text, w = wordOf(p.link);
+  const grammar = p.link && !w && !p.link.includes(':') && p.link[0] !== '+' ? p.link : null;
+  document.getElementById('exTitle').textContent = 'Explain';
+  document.getElementById('exBody').innerHTML =
+    `<div class="xhead"><span class="pt ${p.role}">${esc(t)}</span><span class="xrole">${ROLE_NAME[p.role] || p.role}${opt ? ' · optional' : ''}</span></div>`
+    + `<div class="xhere">Here: ${esc(p.gloss)}</div>`
+    + (w ? wordHTML(w) : '')
+    + (p.form ? noteHTML(NIHONGO_FORMS[p.form], 'form:' + p.form) : '')
+    + (grammar ? noteHTML(NIHONGO_GRAMMAR[grammar], grammar) : '')
+    + (p.form || grammar ? '<div class="xdraft">Notes written by Claude, not yet checked.</div>' : '');
+  document.getElementById('explainOverlay').classList.add('open');
+}
+document.getElementById('answerSub').addEventListener('click', e => {
+  const b = e.target.closest('.gp'); if (!b || !GLOSS_PARTS[+b.dataset.part]) return;
+  b.blur(); openExplain(GLOSS_PARTS[+b.dataset.part]);
+});
+document.getElementById('exBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-note]'); if (!b) return;
+  const n = noteOf(b.dataset.note);
+  document.getElementById('exBody').insertAdjacentHTML('beforeend', noteHTML(n, b.dataset.note));
+  b.remove();
+});
 
 // Settings lists the classes and the counters as two blocks
 const SETS = [
@@ -418,7 +489,7 @@ const DRILL = DrillCore.create({
   },
   view(it){
     if (it.kind !== 'p') return {front:{text: it.ja, glyph:true}, back:{text: it.en, glyph:false, cls: it.en.length > 24 ? 'xs' : 'sm'}};
-    const f = shown(it);
+    const f = shown(it); GLOSS_PARTS = f.parts;
     return {front:{text: f.ja, glyph:true, cls: fitCls(f.ja)}, back:{text: f.en, glyph:false, cls: 'xs', subHtml: glossHTML(f.parts)}};
   },
   tile: it => { const f = it.kind === 'p' ? (FILL_OF.get(it) || it.base) : it; return {main: f.ja, sub: esc(f.en)}; },

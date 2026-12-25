@@ -69,9 +69,13 @@ Run `expand-slots.cjs` and read the list.
 - [x] ～じん had no fillers: added eight countries.
 - [x] Added countries for ～じん (にほん, アメリカ, イギリス, オーストラリア, カナダ, ちゅうごく, かんこく, フランス): right ones, and the English ("a Japanese person", "an American"...)?
 
-## 7. Grammar notes (`grammar.js`, build step 4: not written yet)
+## 7. Grammar notes (`grammar.js`, the tap-to-explain popup)
 
-- [ ] Check each note when written: particles (で ×2, に ×2, を, が, か, ね), です, the polite お, ください, いらっしゃいませ, and the suffixes じん, さい, せん, ばんせん, いき.
+Written by Claude on 2026-12-25, not checked. On the review page, section 7.
+
+- [ ] Particles and endings: で ×2, に ×2, を, が, か, ね, です, the polite お, ください, いらっしゃいませ.
+- [ ] Suffixes: じん, さい, せん, ばんせん, いき.
+- [ ] Verb forms: ます, ました, ています, て form, お～です, お～します.
 
 ## Decided
 
