@@ -8,7 +8,7 @@ vm.createContext(ctx);
 const load = f => vm.runInContext(fs.readFileSync(dir + '/' + f, 'utf8').replace(/^const /gm, 'var '), ctx);
 load('data.js'); load('phrases.js');
 const themes = new Set(ctx.NIHONGO_THEMES.flatMap(t => t.topics)), types = new Set(ctx.NIHONGO_TYPES.map(t => t.id));
-const ROLES = new Set('n v adj-i adj-na adv p cop pre suf exp slot'.split(' ')), FORMS = new Set('masu mashita te-imasu te o-desu o-shimasu'.split(' '));
+const ROLES = new Set('n v adj-i adj-na adv p cop pre suf exp slot'.split(' ')), FORMS = new Set('masu masen mashita te-imasu te plain nai potential o-desu o-shimasu'.split(' '));
 const parse = (text, f) => { let g = null; const out = {}; text.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
   if (l[0] === '@') { g = l.slice(1); return; } const c = l.split('|'); const sid = g + ':' + c[0].split('·').join('');
   if (out[sid]) err('duplicate ' + f + ' ' + sid); out[sid] = {sid, ja: c[0], en: c[1], topic: c[2], kind: c[3], vg: c[4], type: c[5]}; }); return out; };

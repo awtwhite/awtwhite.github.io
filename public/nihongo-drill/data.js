@@ -19,6 +19,9 @@
  * one or two kana (か, ね, が) are kept attached to the part before them. A slash between alternatives
  * ("おとうとさん / おとうと") stays with the first part and breaks after it.
  *
+ * Groups l1-l8 (Daily life) are NOT from the book: phrases for day-to-day life in Sapporo, written by Claude
+ * (2026-12-26) and tagged "life" in a 7th column. Their new words are in phrases.js. Please check them.
+ *
  * "@id" starts a group. Corrections / decisions made while typing it in (please check):
  *   - c1 first line: the book's English reads "word"; the ward (区) is meant ("ward").
  *   - c7 ２わりびき: the book says "2% discount", but 2割引 is 20% off, so it says 20% off here.
@@ -40,6 +43,15 @@ const NIHONGO_GROUPS = [
   {id:'n4', name:'Class 4 counters', blurb:'long things, age', counters:true},
   {id:'n6', name:'Class 6 counters', blurb:'minutes, hours', counters:true},
   {id:'n7', name:'Class 7 counters', blurb:'floors, small items', counters:true},
+  // Daily life: NOT from the book. Phrases for living in Sapporo, written by Claude (2026-12-26): please check.
+  {id:'l1', name:'Life: help', blurb:'Again, slowly, I don\'t understand, where is...', life:true},
+  {id:'l2', name:'Life: greetings', blurb:'Morning, work, going out and coming home', life:true},
+  {id:'l3', name:'Life: konbini', blurb:'Point card, bag, receipt, chopsticks', life:true},
+  {id:'l4', name:'Life: restaurant', blurb:'How many, ordering, paying', life:true},
+  {id:'l5', name:'Life: rubbish', blurb:'Burnable, non-burnable, bin day', life:true},
+  {id:'l6', name:'Life: snow', blurb:'Cold and snow small talk', life:true},
+  {id:'l7', name:'Life: subway', blurb:'Announcements on the train', life:true},
+  {id:'l8', name:'Life: doctor', blurb:'At the clinic', life:true},
 ];
 
 // Study page and Settings group words by theme. Every topic tag belongs to exactly one theme (checked on load).
@@ -56,6 +68,7 @@ const NIHONGO_THEMES = [
   {id:'describe', name:'Describing words',   topics:['adjectives']},
   {id:'actions',  name:'Actions',            topics:['verbs']},
   {id:'talk',     name:'Talking',            topics:['conversation','greetings','connectors']},
+  {id:'life',     name:'Daily life',         topics:['rubbish','weather','health']},
 ];
 // Names for the topic tags (the sub-sections inside a theme)
 const NIHONGO_TOPIC_NAMES = {
@@ -67,6 +80,7 @@ const NIHONGO_TOPIC_NAMES = {
   classroom:'Classroom', language:'Language',
   time:'Time', frequency:'How often', counters:'Counters',
   adjectives:'Adjectives', verbs:'Verbs', conversation:'Conversation', greetings:'Greetings', connectors:'Connectors',
+  rubbish:'Rubbish', weather:'Weather', health:'Health',
 };
 // Word types (one per word). Verbs also carry their verb group in the data.
 const NIHONGO_TYPES = [
@@ -459,4 +473,46 @@ Suica|Suica|shopping|w||noun
 すごい|amazing|adjectives|w||adj-i
 はじめて|first time|time|w||adverb
 それから|and then|connectors|w||connector
+
+@l1
+もう いちど·おねがいします|One more time, please|language|p||expression|life
+ゆっくり·おねがいします|Slowly, please|language|p||expression|life
+わかりません|I don't understand|language|p||expression|life
+えいごを·はなせますか|Can you speak English?|language|p||expression|life
+～は どこですか|Where is ~?|places|p||expression|life
+@l2
+おはよう·ございます|Good morning|greetings|p||expression|life
+しつれい·します|Excuse me (going in or leaving)|greetings|p||expression|life
+おつかれさまです|Thanks for your hard work|greetings|p||expression|life
+よろしく·おねがいします|Nice to meet you / Thanks in advance|greetings|p||expression|life
+いってきます|I'm off (see you later)|greetings|p||expression|life
+いってらっしゃい|See you later (have a good day)|greetings|p||expression|life
+ただいま|I'm home|greetings|p||expression|life
+おかえり·なさい|Welcome back|greetings|p||expression|life
+@l3
+ポイントカードは·おもちですか|Do you have a point card?|shopping|p||expression|life
+ふくろは·ごりようですか|Do you need a bag?|shopping|p||expression|life
+レシートは·いりますか|Do you need the receipt?|shopping|p||expression|life
+おはしは·おつけしますか|Would you like chopsticks?|shopping|p||expression|life
+いじょうで·よろしいですか|Will that be everything?|shopping|p||expression|life
+@l4
+なんめいさまですか|How many people?|restaurant|p||expression|life
+ごちゅうもんは·おきまりですか|Are you ready to order?|restaurant|p||expression|life
+おかいけいは·ごいっしょですか|Are you paying together?|restaurant|p||expression|life
+～を ひとつ·ください|One ~, please|restaurant|p||expression|life
+@l5
+もえる ゴミ|burnable rubbish|rubbish|p||expression|life
+もえない ゴミ|non-burnable rubbish|rubbish|p||expression|life
+ゴミの ひは·いつですか|When is bin day?|rubbish|p||expression|life
+@l6
+さむいですね|It's cold, isn't it?|weather|p||expression|life
+ゆきが·ふっていますね|It's snowing, isn't it?|weather|p||expression|life
+すべりますから·きを つけて·ください|It's slippery, so please be careful|weather|p||expression|life
+@l7
+つぎは ～です|Next is ~|travel|p||expression|life
+ドアが·しまります|The doors are closing|travel|p||expression|life
+ごちゅうい·ください|Please be careful|travel|p||expression|life
+@l8
+どう しましたか|What's wrong? (What happened?)|health|p||expression|life
+ほけんしょうは·ありますか|Do you have your health insurance card?|health|p||expression|life
 `;

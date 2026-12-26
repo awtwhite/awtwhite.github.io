@@ -216,6 +216,7 @@
 <script src="data.js"></script>
 <script src="phrases.js"></script>
 <script src="grammar.js"></script>
+<script src="review-done.js"></script>
 <script>
 // ---------- Words and phrases (parsed from data.js and phrases.js) ----------
 // Line format: japanese | english | topic | kind (w/p/c) | verb group | word type [| tags]. "@id" starts a group.
@@ -416,8 +417,8 @@ function fbSet(id, patch) {
   localStorage.setItem(FB_KEY, JSON.stringify(all));
 }
 function fbBtnHTML() {
-  const m = CUR_FB ? fbGet(CUR_FB.id) : {};
-  const state = [m.mark === 'good' ? '✓' : m.mark === 'bad' ? '✗' : '', m.note ? '✎' : ''].filter(Boolean).join(' ');
+  const m = CUR_FB ? fbGet(CUR_FB.id) : {}, done = CUR_FB && doneOf(CUR_FB.id, m);
+  const state = done ? 'done' : [m.mark === 'good' ? '✓' : m.mark === 'bad' ? '✗' : '', m.note ? '✎' : ''].filter(Boolean).join(' ');
   return `<button class="xwbtn fb${m.mark ? ' ' + m.mark : ''}" data-fb title="Mark this good or bad, or suggest a better way to say it">Feedback${state ? ' · ' + state : ''}</button>`;
 }
 const fbRefresh = () => { const b = document.querySelector('#answerSub [data-fb]'); if (b) b.outerHTML = fbBtnHTML(); };
@@ -425,14 +426,16 @@ function fbPaint() {
   const m = fbGet(CUR_FB.id), body = document.getElementById('fbBody');
   body.querySelector('.g').classList.toggle('on', m.mark === 'good');
   body.querySelector('.b').classList.toggle('on', m.mark === 'bad');
+  const d = document.getElementById('fbDone'); if (d && !doneOf(CUR_FB.id, m)) d.remove();      // changed: open again
   fbRefresh();
 }
 function openFeedback() {
   if (!CUR_FB) return;
-  const m = fbGet(CUR_FB.id);
+  const m = fbGet(CUR_FB.id), done = doneOf(CUR_FB.id, m);
   document.getElementById('fbBody').innerHTML = `<div class="xword">${CUR_FB.ja}</div><div class="xhere">${esc(CUR_FB.en)}</div>
     <div class="fbacts"><button class="g" data-mark="good">✓ Good</button><button class="b" data-mark="bad">✗ Bad</button></div>
     <textarea id="fbNote" placeholder="A better or other way to say it, or what's wrong">${esc(m.note || '')}</textarea>
+    ${done ? `<div class="fbmsg" id="fbDone" style="color:var(--r-adj)">✓ Done (${done.at.slice(0, 10)}): ${esc(done.what)}. Change it to open it again.</div>` : ''}
     <div class="fbmsg">Saved as you go. Also on the <a href="review.html" target="_blank">review page</a> (${esc(CUR_FB.id)}).</div>`;
   document.getElementById('fbOverlay').classList.add('open');
   fbPaint();
@@ -443,12 +446,13 @@ document.getElementById('fbBody').addEventListener('click', e => {
 });
 document.getElementById('fbBody').addEventListener('input', e => {
   if (e.target.id !== 'fbNote') return;
-  fbSet(CUR_FB.id, {note: e.target.value.trim() ? e.target.value : ''}); fbRefresh();
+  fbSet(CUR_FB.id, {note: e.target.value.trim() ? e.target.value : ''}); fbPaint();
 });
 
 // Settings lists the classes and the counters as two blocks
 const SETS = [
-  {id:'classes',  name:'Classes',  rows: ROW_ORDER.filter(id => !ROWS[id].counters)},
+  {id:'classes',  name:'Classes',  rows: ROW_ORDER.filter(id => !ROWS[id].counters && !ROWS[id].life)},
+  {id:'life',     name:'Daily life (not from the book)', rows: ROW_ORDER.filter(id => ROWS[id].life)},
   {id:'counters', name:'Counters', rows: ROW_ORDER.filter(id =>  ROWS[id].counters)},
 ];
 
@@ -624,7 +628,7 @@ const DRILL = DrillCore.create({
     const blocks = d.by === 'theme' ? block('themes', 'Themes', NIHONGO_THEMES.map(t => chip('theme', t.id, sel.has(t.id), t.name, THEME_N[t.id] || 0, themeBlurb(t))).join(''))
                  : d.by === 'type'  ? block('types', 'Word types', NIHONGO_TYPES.map(t => chip('type', t.id, sel.has(t.id), t.name, TYPE_N[t.id] || 0, t.blurb)).join(''))
                  : SETS.map(g => block(g.id, g.name, g.rows.map(id => chip('row', id, sel.has(id), ROWS[id].name, ROW_N.words[id] || 0, ROWS[id].blurb)).join(''))).join('');
-    const phraseBlock = block('classes', 'Classes', SETS[0].rows.map(id => chip('row', id, d.rows.includes(id), ROWS[id].name, ROW_N.phrases[id] || 0, ROWS[id].blurb)).join(''));
+    const phraseBlock = SETS.filter(g => g.id !== 'counters').map(g => block(g.id, g.name, g.rows.map(id => chip('row', id, d.rows.includes(id), ROWS[id].name, ROW_N.phrases[id] || 0, ROWS[id].blurb)).join(''))).join('');
     return `
     ${DrillCore.section('What to practise')}
     <div class="opt"><div><div class="lbl">Practise</div><div class="hint">Phrases: the book's phrases, so words are learnt in use. Words: review the words on their own.</div></div>
@@ -644,7 +648,7 @@ const DRILL = DrillCore.create({
     if (b.dataset.set === 'timer') { d.timer = b.dataset.v === '1'; return; }
     if (b.dataset.set) { d[b.dataset.set] = b.dataset.v; return; }
     // one ticked list per way of choosing: classes (rows), themes, types
-    const A = b.dataset.row || b.dataset.all === 'classes' || b.dataset.all === 'counters' || b.dataset.none === 'classes' || b.dataset.none === 'counters'
+    const A = b.dataset.row || b.dataset.all === 'classes' || b.dataset.all === 'counters' || b.dataset.all === 'life' || b.dataset.none === 'classes' || b.dataset.none === 'counters' || b.dataset.none === 'life'
               ? {key:'rows', all: ROW_ORDER}
               : (b.dataset.theme || b.dataset.all === 'themes' || b.dataset.none === 'themes') ? {key:'themes', all: THEME_IDS} : {key:'types', all: TYPE_IDS};
     const set = new Set(d[A.key]), one = b.dataset.row || b.dataset.theme || b.dataset.type;

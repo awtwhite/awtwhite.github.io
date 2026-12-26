@@ -234,6 +234,10 @@ Covers 11b and 11c, plus the part of 11a that colours the gloss. Decided in Q&A 
 5. Linked Weak spots, and the Study page's "no phrase yet" list.
 6. Test, roadmap, PR.
 
+### Daily life phrases (added 2026-12-26)
+
+33 phrases for living in Sapporo, **not from the book**, written by Claude: groups `l1`-`l8` in `data.js` (Life: help, greetings, konbini, restaurant, rubbish, snow, subway, doctor), tagged `life`. Their parts, 34 new words (two of them stations, tagged `added`) and three templates (～は どこですか, ～を ひとつ ください, つぎは ～です) are in `phrases.js`. There are 10 new grammar notes (は, が, の, から "because", greetings, しつれいします, めいさま) and 4 new forms (ません, the dictionary form, ない, the "can" form) in `grammar.js`. Settings shows them as a "Daily life" block next to Classes. On the review page they're never hidden as "Claude: looks good".
+
 ### Still open
 
 - Whether colour and the popup belong in `drill-core` or only in Nihongo Drill (it can start in Nihongo Drill).
