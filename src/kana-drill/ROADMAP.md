@@ -79,11 +79,10 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` done
 - [x] **Sentences group:** Study > Type > "Phrases & sentences" (27) lists them all, and Settings > Choose by Type can drill just them. [ ] Still to do: an alternative lesson option (study by sentence).
 - [x] **Theme and word-type groups** (Study page and Settings > Choose by). Every word has one theme (12, rolled up from 30 topic tags), one word type (noun, verb, i- or na-adjective, adverb, connector, phrase, counter) and a book class; loanwords and Sapporo words are filters.
 - [x] **Study page** (replaces Preview all): browse by Theme, Type, Class or your Weak words; tap a word to flip it, or Hide English to test yourself; search; filter chips (Loanwords, Sapporo, My selection); Practise these on any section.
-- [ ] **Check the word types and themes in `data.js`** (hand-checked pre-fill: 168 nouns, 34 verbs, 11 i-adjectives, 7 na-adjectives, 8 adverbs, 7 connectors, 27 phrases, 93 counters). Counters are sub-grouped by what they count, worked out from the English.
+- [ ] **Work through `src/nihongo-drill/REVIEW.md`**: everything typed in or written by Claude that needs checking (transcription, word types and themes, phrase parts, new and added words, slot fillers, and later the grammar notes).
 - [ ] Study page ideas: star words as "needs work" (feeds Weak spots); reverse mode (English first, recall the Japanese); a "seen / not seen" status (needs the drill to remember cards it has shown; the weak list only keeps words with a score above zero); remember the chosen view and open sections.
 - [ ] Verbs: group by plain form vs ます form, or show the other forms.
 - [ ] Review the Sapporo-specific words (the wards and some shop/food terms); decide whether they stay in the core list or move to an optional "Sapporo" group.
-- [ ] **Check the transcription against the book.** Three deliberate changes to confirm: 2割引 written as "20% off" (the book says 2%); 10% and 10%引 written out in kana from the book's romaji; counters given descriptive English.
 - [ ] Optional: Write mode (English to Japanese) once Read mode is settled.
 - [ ] Optional: a Class 1 starter default is used; consider remembering the last selection per device (already saved) vs a "start here" suggestion for new users.
 

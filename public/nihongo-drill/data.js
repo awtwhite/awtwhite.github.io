@@ -48,7 +48,7 @@ const NIHONGO_THEMES = [
   {id:'people',   name:'People & family',    topics:['family','people','jobs','personal']},
   {id:'home',     name:'Home & places',      topics:['home','places','wards','animals']},
   {id:'travel',   name:'Getting around',     topics:['travel','directions','location']},
-  {id:'shopping', name:'Shopping & clothes', topics:['shopping','clothes']},
+  {id:'shopping', name:'Shopping & clothes', topics:['shopping','groceries','clothes']},
   {id:'free',     name:'Free time',          topics:['hobbies','sports']},
   {id:'school',   name:'School & language',  topics:['classroom','language']},
   {id:'time',     name:'Time & how often',   topics:['time','frequency']},
@@ -63,7 +63,7 @@ const NIHONGO_TOPIC_NAMES = {
   family:'Family', people:'People', jobs:'Jobs', personal:'Personal details',
   home:'Home', places:'Places', wards:'Sapporo wards', animals:'Animals',
   travel:'Travel', directions:'Directions', location:'Where things are',
-  shopping:'Shopping', clothes:'Clothes', hobbies:'Hobbies', sports:'Sports',
+  shopping:'Shopping', groceries:'Groceries', clothes:'Clothes', hobbies:'Hobbies', sports:'Sports',
   classroom:'Classroom', language:'Language',
   time:'Time', frequency:'How often', counters:'Counters',
   adjectives:'Adjectives', verbs:'Verbs', conversation:'Conversation', greetings:'Greetings', connectors:'Connectors',
@@ -101,9 +101,9 @@ const NIHONGO_TEXT = `
 しゅふ|housewife|jobs|w||noun
 にほんごで なんですか|what is it in Japanese?|language|p||expression
 か|mosquito|animals|w||noun
-ぎゅうにく|beef|food|w||noun
-ぶたにく|pork|food|w||noun
-とりにく|chicken|food|w||noun
+ぎゅうにく|beef|groceries|w||noun
+ぶたにく|pork|groceries|w||noun
+とりにく|chicken|groceries|w||noun
 ぎゅうどん|beef bowl|food|w||noun
 とんかつ|pork cutlet|food|w||noun
 おやこどん|oyakodon|food|w||noun
@@ -181,11 +181,11 @@ const NIHONGO_TEXT = `
 フライパン|frying pan|kitchen|w||noun
 おたま|ladle|kitchen|w||noun
 コーヒー·メーカー|coffee maker|kitchen|w||noun
-あります|there is / there are (things)|verbs|w||verb
+あります|there is / there are (things)|verbs|w|1|verb
 どこで かいましたか|Where did you buy it?|shopping|p||expression
 ～で かいました|I bought it at ~|shopping|p||expression
 ペット|pet|animals|w||noun
-います|there is / there are (living things)|verbs|w||verb
+います|there is / there are (living things)|verbs|w|2|verb
 いぬ|dog|animals|w||noun
 ねこ|cat|animals|w||noun
 うさぎ|rabbit|animals|w||noun
@@ -216,7 +216,7 @@ const NIHONGO_TEXT = `
 
 @c3
 どこ|where|location|w||noun
-きがえます|I'll change my clothes|verbs|w||verb
+きがえます|I'll change my clothes|verbs|w|2|verb
 へや|room|home|w||noun
 こういしつ|changing room|places|w||noun
 （おちゃを）·いれます|I'll pour (tea)|verbs|p||expression

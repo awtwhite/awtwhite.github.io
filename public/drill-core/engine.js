@@ -4,8 +4,9 @@
  *
  * Usage: DrillCore.create(config). See public/eigo-drill/index.html for a full example.
  *
- * view() back may also carry `cls` (extra class on the answer, e.g. 'sm' for smaller text) and `sub`
- * (a second answer line; only shown if the page has an element with id=answerSub).
+ * view() front may carry `cls` (extra classes on the front text, e.g. to size it). back may also carry `cls` (extra class on the answer, e.g. 'sm' for smaller text) and `sub`
+ * (a second answer line; only shown if the page has an element with id=answerSub). `subHtml` instead of `sub`
+ * puts HTML in that line (the app escapes it), e.g. a coloured word-by-word gloss.
  *
  * config:
  *   id              app id; localStorage keys are `${id}:settings` and `${id}:stats`
@@ -48,6 +49,9 @@
  * An item is {sid, key, ...anything}. `sid` identifies it in weak-spot stats,
  * `key` groups it for "by row" ordering. Optional `variant` makes the reveal grid
  * tag tiles when a round mixes variants.
+ *
+ * create() returns {state, startFull, startLook, startWeak, setSettings(patch)}; setSettings merges, saves and
+ * starts a new full round.
  */
 (function (global) {
 'use strict';
@@ -282,7 +286,7 @@ function create(cfg){
         sub.textContent = `${total} cards · ${missItems().length} to review. ${grade ? `Press ${L.revealAll} to see how you did.` : 'Press Next to reveal all and check your page.'}`;
       } else {
         const it = S.deck[S.idx], v = cfg.view(it, reading, settings);
-        romaji.className = 'romaji' + (v.front.glyph ? ' glyph' + frontLen(v.front.text) : v.front.text.length > 5 ? ' long' : '');
+        romaji.className = 'romaji' + (v.front.glyph ? ' glyph' + frontLen(v.front.text) : v.front.text.length > 5 ? ' long' : '') + (v.front.cls ? ' ' + v.front.cls : '');
         romaji.textContent = v.front.text;
         sub.textContent = '';
         $('rowtag').textContent = v.rowTag || '';
@@ -290,7 +294,7 @@ function create(cfg){
         if (v.badge) { badge.style.display = ''; badge.textContent = v.badge.text; badge.className = 'scripttag' + (v.badge.cls ? ' ' + v.badge.cls : ''); }
         answer.className = 'answer' + (v.back.glyph ? ' glyph' : '') + (v.back.cls ? ' ' + v.back.cls : '') + (S.peekOn ? ' on' : '');
         answer.textContent = v.back.text;
-        if (asub) { asub.textContent = v.back.sub || ''; asub.className = 'answer-sub' + (S.peekOn ? ' on' : ''); }
+        if (asub) { if (v.back.subHtml) asub.innerHTML = v.back.subHtml; else asub.textContent = v.back.sub || ''; asub.className = 'answer-sub' + (v.back.subHtml ? ' html' : '') + (S.peekOn ? ' on' : ''); }
       }
       const active = S.idx >= 0 && !S.finished;
       const pb = $('peekBtn');
@@ -417,8 +421,11 @@ function create(cfg){
     else if (k === 'escape') { if (S.view === 'reveal' || S.view === 'preview') backToRound(); }
   });
 
+  // Change settings from the app's own controls (e.g. a header toggle), save them and start a new round
+  function setSettings(patch){ settings = Object.assign(clone(settings), patch); saveSettings(); startFull(); }
+
   startFull();
-  return {state:S, startFull, startLook, startWeak};
+  return {state:S, startFull, startLook, startWeak, setSettings};
 }
 
 // Heading for a group of settings (see .sect in ui.css)

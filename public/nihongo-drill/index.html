@@ -13,6 +13,8 @@
    Sized so a 9-character word fits on one line: that is 95% of the list; only longer phrases wrap.
    The card text area is min(680px, 100vw - 80px) wide, and 9.2 allows a little slack. */
 .romaji.glyph,.romaji.glyph.len1,.romaji.glyph.len2,.romaji.glyph.len3{font-size:min(4.6rem,calc((100vw - 100px) / 9.2));line-height:1.25}
+/* Phrases: each one sized to fit on one line (fit-N = its width in ems, set by the app), never bigger than a word */
+.romaji.glyph.fit{font-size:min(4.6rem,calc((min(680px, 100vw - 80px) - 16px) / var(--n)));white-space:nowrap}
 /* Japanese breaks only at the marked points; if one part is wider than the line it may still break inside it */
 .romaji.glyph,#grid .tile .k,.wchip .kh{word-break:keep-all;overflow-wrap:anywhere}
 /* Reveal all: bigger tiles, three per row (two on phones), every word at one size so none wraps.
@@ -57,6 +59,62 @@
 /* Group chips carry a name, a one-line blurb and a count */
 .chip.wide{flex-direction:column;align-items:flex-start;gap:0;border-radius:8px;padding:8px 12px;text-align:left}
 .chip.wide small{font-weight:600;opacity:.65;font-size:12px;line-height:1.3}
+/* Phrase card: word-by-word gloss after Reveal, each part coloured by its role (provisional colours) */
+:root{--r-n:#1f5fa8;--r-v:#b3261e;--r-adj:#2e7d32;--r-adv:#8a5a00;--r-p:#7b2cbf;--r-cop:#5f6b7a;--r-fix:#a0436f;--r-slot:#86707b}
+@media (prefers-color-scheme:dark){:root{--r-n:#7fb2f0;--r-v:#ff8a80;--r-adj:#7bd389;--r-adv:#f0b955;--r-p:#c79bff;--r-cop:#a8b3c2;--r-fix:#f08cbb;--r-slot:#b49ca8}}
+.answer-sub.html{white-space:normal;color:var(--ink);min-height:0}
+.gloss{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:4px 4px;margin-top:6px}
+.gp{display:flex;flex-direction:column;align-items:center}
+.gp .pt{font-family:var(--face);font-weight:var(--face-w);font-size:1.45em;line-height:1.3;padding:0 2px;border-bottom:3px solid currentColor;white-space:nowrap}
+.gp small{color:var(--muted);font-size:.72em;font-weight:700;line-height:1.25;margin-top:4px;text-align:center;max-width:8em}  /* the meaning wraps under its part; the Japanese never does */
+.gp.opt{opacity:.7}
+@media (max-width:560px){.gloss{gap:2px 0}.gp{padding:3px 3px}.gp small{max-width:8.5em}.gp .pt{font-size:1.15em}.gp small{font-size:.68em}}
+.pt.n{color:var(--r-n)} .pt.v{color:var(--r-v)} .pt.adj-i,.pt.adj-na{color:var(--r-adj)} .pt.adv{color:var(--r-adv)}
+.pt.p{color:var(--r-p);border-bottom-style:double;border-bottom-width:4px}
+.pt.cop{color:var(--r-cop)} .pt.pre,.pt.suf,.pt.exp{color:var(--r-fix)} .pt.slot{color:var(--r-slot)}
+.pt.fill{border-bottom-style:dotted}
+.glegend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:12px;font-size:.62em;font-weight:700;color:var(--muted)}
+.glegend i{display:inline-block;width:9px;height:9px;border-radius:2px;background:currentColor;margin-right:4px;vertical-align:0}
+/* Tap a part of the gloss to explain it (popup) */
+.gp{font:inherit;background:none;border:0;padding:4px 5px;border-radius:6px;cursor:pointer;color:inherit}
+.gp:hover,.gp:focus-visible{background:var(--accent-soft);outline:none}
+.glegend .tap{flex-basis:100%;text-align:center;opacity:.8}
+.explain .xhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:2px 0 4px}
+.explain .xhead .pt{font-family:var(--face);font-weight:var(--face-w);font-size:34px;line-height:1.3;border-bottom:3px solid currentColor}
+.explain .xrole{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.explain .xhere{font-weight:700;color:var(--muted);margin-bottom:10px}
+.explain .xblock{border-top:1px solid var(--line);padding:12px 0 4px}
+.explain h3{margin:0 0 6px;font-size:17px}
+.explain p{margin:0 0 8px;line-height:1.5}
+.explain .xword{font-family:var(--face);font-weight:var(--face-w);font-size:22px}
+.explain .xmeta{color:var(--muted);font-weight:700;font-size:13px}
+.explain ul{margin:4px 0 8px;padding-left:18px}
+.explain li{margin:3px 0}
+.explain li b{font-family:var(--face);font-weight:var(--face-w);font-size:17px;margin-right:8px}
+.explain .xsee{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.explain .xsee button{font:inherit;font-weight:700;font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);cursor:pointer}
+.explain .xback{display:block;margin:0 0 8px;font-weight:800}
+.explain .xgloss{font-size:18px}
+.explain .xgloss .glegend .tap{display:none}
+.explain .xhead .xword{line-height:1.3}
+.wtile{position:relative}
+.wtile .xinfo{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-weight:800;font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.wtile .xinfo:hover,.wtile .xinfo:focus-visible{color:var(--ink);border-color:var(--ink);outline:none}
+.xwbtn{font:inherit;font-weight:800;font-size:15px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);cursor:pointer;margin-top:4px}
+.xwbtn:hover,.xwbtn:focus-visible{background:var(--accent-soft);outline:none}
+.explain .xdraft{font-size:12px;font-weight:700;color:var(--muted);margin-top:10px}
+/* Feedback on the card (after Reveal): good / bad / a note, shared with review.html */
+.cardacts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.xwbtn.fb.good{border-color:var(--r-adj);color:var(--r-adj)} .xwbtn.fb.bad{border-color:var(--r-v);color:var(--r-v)}
+.fbp .xword{font-size:28px;line-height:1.3}
+.fbp .fbacts{display:flex;gap:8px;margin:14px 0 10px}
+.fbp .fbacts button{font:inherit;font-weight:800;font-size:15px;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);cursor:pointer}
+.fbp .fbacts button.g.on{background:var(--r-adj);border-color:var(--r-adj);color:#fff}
+.fbp .fbacts button.b.on{background:var(--r-v);border-color:var(--r-v);color:#fff}
+.fbp textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.fbp .fbmsg{font-size:13px;font-weight:700;color:var(--muted);margin-top:8px}
+.fbp .fbmsg a{color:inherit}
+.wtile .fills{display:block;font-size:12px;font-weight:700;color:var(--muted);opacity:.8;margin-top:3px}
 </style>
 </head>
 <body>
@@ -70,6 +128,7 @@
   </div>
   <div class="hrow">
     <div class="seg mini" id="modeSeg"><button data-v="write">Write</button><button data-v="read">Read</button></div>
+    <div class="seg mini" id="deckSeg" role="group" aria-label="Practise"><button data-v="phrases">Phrases</button><button data-v="words">Words</button></div>
     <span class="progress" id="progress">0 / 0</span>
   </div>
 </header>
@@ -128,6 +187,20 @@
   </div>
 </div>
 
+<div class="overlay" id="explainOverlay">
+  <div class="panel explain" role="dialog" aria-modal="true" aria-labelledby="exTitle">
+    <div class="phead"><h2 id="exTitle">Explain</h2><button class="link" data-close>Close ✕</button></div>
+    <div class="pbody" id="exBody"></div>
+  </div>
+</div>
+
+<div class="overlay" id="fbOverlay">
+  <div class="panel explain fbp" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <div class="phead"><h2 id="fbTitle">Feedback</h2><button class="link" data-close>Close ✕</button></div>
+    <div class="pbody" id="fbBody"></div>
+  </div>
+</div>
+
 <div class="overlay" id="overlay">
   <div class="panel fixedfoot" role="dialog" aria-modal="true" aria-labelledby="sTitle">
     <div class="phead"><h2 id="sTitle">Settings</h2><button class="link" data-close>Close ✕</button></div>
@@ -141,13 +214,17 @@
 
 <script src="../drill-core/engine.js"></script>
 <script src="data.js"></script>
+<script src="phrases.js"></script>
+<script src="grammar.js"></script>
 <script>
-// ---------- Words (parsed from data.js) ----------
-// Line format: japanese | english | topic | kind (w/p/c) | verb group. "@id" starts a group.
+// ---------- Words and phrases (parsed from data.js and phrases.js) ----------
+// Line format: japanese | english | topic | kind (w/p/c) | verb group | word type [| tags]. "@id" starts a group.
+// Book lines come from data.js; phrases.js adds the words found inside phrases (tag "phrase") and the words
+// added to fill a phrase's slot (tag "added"). Cards of kind "p" are phrases; everything else is a word.
 const ROWS = {}, ROW_ORDER = [], BY_SID = {};
 const THEME_OF = {}; NIHONGO_THEMES.forEach(t => t.topics.forEach(tp => { THEME_OF[tp] = t.id; }));
 const TYPE_IDS = NIHONGO_TYPES.map(t => t.id), THEME_IDS = NIHONGO_THEMES.map(t => t.id);
-const ITEMS = [];     // every word, in book order
+const ALL = [];       // every card, in book order (book first, then the words from phrases.js)
 
 // Where a line may break inside Japanese text. The page never breaks Japanese except at these points
 // (CSS word-break: keep-all). "·" in data.js marks a point; so does a space the book wrote.
@@ -157,25 +234,217 @@ const breakable = raw => raw
   .replace(/ \/ /g, NBSP + '/ ')               // "a / b": the slash stays with a, the line breaks after it
   .replace(/(?<!\/) /g, ZWSP)                  // other spaces (from the book) -> invisible break
   .replace(/\/(?=[^ \u200B])/g, '/' + ZWSP);   // "a/b": break allowed after the slash
+const strip = raw => raw.split(BREAK).join('');
 NIHONGO_GROUPS.forEach(g => { ROWS[g.id] = Object.assign({}, g, {items: []}); ROW_ORDER.push(g.id); });
-(() => {
+function parseCards(text, src) {
   let cur = null;
-  NIHONGO_TEXT.split('\n').forEach(raw => {
+  text.split('\n').forEach(raw => {
     const line = raw.trim();
     if (!line) return;
     if (line[0] === '@') { cur = line.slice(1); if (!ROWS[cur]) throw new Error('Unknown group ' + cur); return; }
-    const [rawJa, en, topic, kind, vg, type] = line.split('|');
+    const [rawJa, en, topic, kind, vg, type, tagText] = line.split('|');
     if (!THEME_OF[topic]) throw new Error('Topic "' + topic + '" is not in a theme: ' + rawJa);
     if (!TYPE_IDS.includes(type)) throw new Error('Unknown word type "' + type + '": ' + rawJa);
-    const sid = cur + ':' + rawJa.split(BREAK).join('');          // the id ignores the break markers
-    if (BY_SID[sid]) throw new Error('Duplicate word in ' + cur + ': ' + rawJa);
-    const it = {sid, id: sid, ja: breakable(rawJa), en, topic, kind: kind || 'w', vg: vg || '', type, theme: THEME_OF[topic], row: cur, key: cur,
-      cls: +cur.replace(/\D/g, ''),                                                     // book class number (counters carry theirs too)
-      loan: /[\u30A0-\u30FF]/.test(rawJa) && !/[\u3040-\u309F]/.test(rawJa),          // katakana and no hiragana: a loanword
-      sapporo: topic === 'wards'};
-    ROWS[cur].items.push(it); BY_SID[sid] = it; ITEMS.push(it);
+    const sid = cur + ':' + strip(rawJa);                           // the id ignores the break markers
+    if (BY_SID[sid]) throw new Error('Duplicate card in ' + cur + ': ' + rawJa);
+    const tags = (tagText || '').split(',').filter(Boolean);
+    const it = {sid, id: sid, raw: strip(rawJa), ja: breakable(rawJa), en, topic, kind: kind || 'w', vg: vg || '', type, theme: THEME_OF[topic], row: cur, key: cur,
+      cls: +cur.replace(/\D/g, ''),                                                    // book class number (counters carry theirs too)
+      loan: /[\u30A0-\u30FF]/.test(rawJa) && !/[\u3040-\u309F]/.test(rawJa),         // katakana and no hiragana: a loanword
+      sapporo: topic === 'wards' || tags.includes('sapporo'), src, tags};
+    ROWS[cur].items.push(it); BY_SID[sid] = it; ALL.push(it);
   });
-})();
+}
+parseCards(NIHONGO_TEXT, 'book');
+parseCards(NIHONGO_NEW_WORDS, 'new');
+const WORD_ITEMS = ALL.filter(it => it.kind !== 'p'), PHRASE_ITEMS = ALL.filter(it => it.kind === 'p');
+
+// ---------- Phrases: parts, and the words that fill a template's slot ----------
+// Each phrase has its parts (NIHONGO_PHRASE_PARTS) for the gloss on Reveal. A template (～に します...) is one
+// card; each time it's shown a different word from NIHONGO_SLOTS fills the ～ (same rules as tools/expand-slots.cjs).
+const PARTS = {}; (() => { let p = null;
+  NIHONGO_PHRASE_PARTS.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+    if (l[0] === '@') { p = l.slice(1); PARTS[p] = []; return; }
+    const [text, gloss, role, link, form] = l.split('|').map(x => x.trim());
+    PARTS[p].push({text, gloss, role, link, form});
+  }); })();
+const head = s => s.split(' / ')[0].split('/')[0].split('、')[0];     // first of "a / b" alternatives
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+function fillsOf(tid) {
+  const t = NIHONGO_SLOTS[tid], tpl = BY_SID[tid], out = [], seen = new Set();
+  t.groups.forEach(gr => {
+    const ids = [...(gr.words || []), ...WORD_ITEMS.filter(w => (gr.topics || []).includes(w.topic) && w.kind === 'w').map(w => w.sid)]
+      .filter(id => !(gr.not || []).includes(id) && !seen.has(id));
+    ids.forEach(id => {
+      seen.add(id); const w = BY_SID[id]; if (!w) throw new Error('Unknown filler ' + id + ' in ' + tid);
+      const after = gr.after ? gr.after.split('|').map(x => x.trim()) : null, word = head(w.raw), say = (t.say || {})[id] || w.en;
+      const ja = gr.whole ? word : tpl.raw.replace('～', word + (after ? after[0] : ''));
+      const parts = gr.whole ? [{text: word, gloss: w.en, role: 'n', link: id}] :
+        PARTS[tid].flatMap(p => p.role === 'slot'
+          ? [{text: word, gloss: say, role: 'n', fill: true, link: id}, ...(after ? [{text: after[0], gloss: after[1], role: after[2], link: after[3]}] : [])]
+          : [gr.parts && gr.parts[p.text] ? {...p, gloss: gr.parts[p.text][0], link: gr.parts[p.text][1]} : p]);
+      out.push({ja: breakable(ja), en: cap((gr.en || t.en).replace('{x}', say)), parts, filler: id});
+    });
+  });
+  return out;
+}
+PHRASE_ITEMS.forEach(it => {
+  if (!PARTS[it.sid]) throw new Error('Phrase has no parts in phrases.js: ' + it.sid);
+  it.base = {ja: it.ja, en: it.en, parts: PARTS[it.sid]};
+  if (NIHONGO_SLOTS[it.sid]) it.fills = fillsOf(it.sid);
+});
+// The filled version of a card, fixed for that card object (so re-renders, and its tile in Review round, match).
+// A card shown again is a new object, so it gets a new filler; the last filler of each template isn't repeated.
+const FILL_OF = new WeakMap(), LAST_FILL = {};
+// Phrase fronts: a class per width (in ems: kana 1, Latin 0.55; break markers take no room) so each fits one line
+const emOf = t => [...t.replace(/[\u200B]/g, '')].reduce((n, c) => n + (c === ' ' || c === '\u00A0' ? 0.3 : c.charCodeAt(0) < 0x2E80 ? 0.55 : 1), 0);
+const fitCls = t => 'fit fit-' + Math.max(9, Math.ceil(emOf(t)));
+document.head.insertAdjacentHTML('beforeend', '<style>' + Array.from({length: 24}, (_, i) => `.fit-${i + 9}{--n:${i + 9.4}}`).join('') + '</style>');
+function shown(it) {
+  if (!it.fills) return it.base;
+  let f = FILL_OF.get(it);
+  if (!f) {
+    const opts = it.fills.length > 1 ? it.fills.filter(x => x !== LAST_FILL[it.sid]) : it.fills;
+    f = opts[Math.floor(Math.random() * opts.length)];
+    FILL_OF.set(it, f); LAST_FILL[it.sid] = f;
+  }
+  return f;
+}
+const ROLE_NAME = {n: 'noun', v: 'verb', 'adj-i': 'adjective', 'adj-na': 'adjective', adv: 'adverb', p: 'particle', cop: 'です (is)', pre: 'prefix', suf: 'suffix', exp: 'set phrase', slot: 'slot'};
+const ROLE_SWATCH = {'adj-na': 'adj-i'};                                   // one colour for both adjectives
+function glossHTML(parts) {
+  const roles = [];
+  const cells = parts.map((p, i) => {
+    const opt = /^\(.*\)$/.test(p.text), t = opt ? p.text.slice(1, -1) : p.text;
+    const r = ROLE_SWATCH[p.role] || p.role; if (!roles.includes(r)) roles.push(r);
+    return `<button class="gp${opt ? ' opt' : ''}" data-part="${i}" title="${ROLE_NAME[p.role] || p.role}${opt ? ' (optional)' : ''}: tap to explain"><span class="pt ${p.role}${p.fill ? ' fill' : ''}">${esc(t)}</span><small>${esc(p.gloss)}</small></button>`;
+  }).join('');
+  const legend = roles.map(r => `<span class="pt ${r}" style="border:0"><i></i>${ROLE_NAME[r]}</span>`).join('');
+  return `<div class="gloss">${cells}</div><div class="glegend">${legend}<span class="tap">Tap a part to see what it means and how it works</span></div>`;
+}
+
+// ---------- Explain popup ----------
+// Opens from a part of the gloss after Reveal, from the "i" on a Study tile, and from Explain in Words review.
+// A part shows its word (a card, or a new word from phrases.js), its verb form and its grammar note. A phrase
+// shows its whole gloss (tap a part to go into it). A word shows the phrases it's used in.
+// The notes are in grammar.js, written by Claude and not yet checked.
+let GLOSS_PARTS = [], CUR_WORD = null;                                    // the card on screen (drill)
+const NEW_BY_RAW = {}; WORD_ITEMS.filter(w => w.src === 'new').forEach(w => w.raw.split(' / ').forEach(r => { NEW_BY_RAW[r] = w; }));
+const TYPE_NAME = Object.fromEntries(NIHONGO_TYPES.map(t => [t.id, t.name]));
+const wordOf = link => !link ? null : link[0] === '+' ? NEW_BY_RAW[link.slice(1)] || null : link.includes(':') ? BY_SID[link] || null : null;
+const noteOf = id => id.startsWith('form:') ? NIHONGO_FORMS[id.slice(5)] : NIHONGO_GRAMMAR[id];
+// Where each word is used: the phrases' own parts, and the fill-ins it makes
+const USES = {};
+const addUse = (w, f) => { if (!w) return; const u = (USES[w.sid] = USES[w.sid] || []); if (!u.some(x => x.ja === f.ja)) u.push(f); };
+PHRASE_ITEMS.forEach(ph => {
+  ph.base.parts.forEach(p => addUse(wordOf(p.link), ph.base));
+  (ph.fills || []).forEach(f => f.parts.filter(p => p.fill || p.link === 'c1:く').forEach(p => addUse(wordOf(p.link), f)));
+});
+function noteHTML(n, id) {
+  if (!n) return `<div class="xblock"><p class="xmeta">No note yet for “${esc(id)}”.</p></div>`;
+  const ex = (n.examples || []).map(([ja, en]) => `<li><b>${esc(ja)}</b>${esc(en)}</li>`).join('');
+  const see = (n.see || []).filter(noteOf).map(x => `<button data-note="${esc(x)}">${esc(noteOf(x).title)}</button>`).join('');
+  return `<div class="xblock"><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p>${ex ? `<ul>${ex}</ul>` : ''}${see ? `<div class="xsee">See also ${see}</div>` : ''}</div>`;
+}
+function wordHTML(w, heading) {
+  const where = w.src === 'new' ? (w.tags.includes('added') ? 'added word (not in the book)' : 'new word from a phrase') : ROWS[w.row].name;
+  const meta = [TYPE_NAME[w.type], w.vg ? 'group ' + w.vg : '', where].filter(Boolean).join(' · ');
+  return `<div class="xblock"><h3>${heading}</h3><div class="xword">${w.ja}</div><p>${esc(w.en)}</p><div class="xmeta">${esc(meta)}</div></div>`;
+}
+function usesHTML(w) {
+  const u = USES[w.sid] || [];
+  if (!u.length) return '<div class="xblock"><h3>In phrases</h3><p class="xmeta">Not in any phrase yet.</p></div>';
+  return `<div class="xblock"><h3>In phrases <span class="xmeta">${u.length}</span></h3><ul>${u.slice(0, 8).map(f => `<li><b>${f.ja}</b>${esc(f.en)}</li>`).join('')}</ul>${u.length > 8 ? `<p class="xmeta">and ${u.length - 8} more</p>` : ''}</div>`;
+}
+const EX = {stack: [], parts: []};                                      // views to go back to; parts of the phrase shown
+function showExplain(html, keep) {
+  if (!keep) EX.stack = [];
+  document.getElementById('exBody').innerHTML = (EX.stack.length ? '<button class="link xback" data-back>‹ Back</button>' : '') + html;
+  document.getElementById('explainOverlay').classList.add('open');
+  document.getElementById('exBody').scrollTop = 0;
+}
+function partHTML(p) {
+  const opt = /^\(.*\)$/.test(p.text), t = opt ? p.text.slice(1, -1) : p.text, w = wordOf(p.link);
+  const grammar = p.link && !w && !p.link.includes(':') && p.link[0] !== '+' ? p.link : null;
+  return `<div class="xhead"><span class="pt ${p.role}">${esc(t)}</span><span class="xrole">${ROLE_NAME[p.role] || p.role}${opt ? ' · optional' : ''}</span></div>`
+    + `<div class="xhere">Here: ${esc(p.gloss)}</div>`
+    + (w ? wordHTML(w, 'The word') : '')
+    + (p.form ? noteHTML(NIHONGO_FORMS[p.form], 'form:' + p.form) : '')
+    + (grammar ? noteHTML(NIHONGO_GRAMMAR[grammar], grammar) : '')
+    + (p.form || grammar ? '<div class="xdraft">Notes written by Claude, not yet checked.</div>' : '');
+}
+const openExplain = p => showExplain(partHTML(p));
+function phraseHTML(ph) {
+  EX.parts = ph.base.parts;
+  const fills = ph.fills ? `<div class="xblock"><h3>The ～ is filled with <span class="xmeta">${ph.fills.length}</span></h3><ul>${ph.fills.slice(0, 8).map(f => `<li><b>${f.ja}</b>${esc(f.en)}</li>`).join('')}</ul>${ph.fills.length > 8 ? `<p class="xmeta">and ${ph.fills.length - 8} more</p>` : ''}</div>` : '';
+  return `<div class="xhead"><span class="xword" style="font-size:30px">${ph.ja}</span></div><div class="xhere">${esc(ph.en)} · ${esc(ROWS[ph.row].name)}</div>`
+    + `<div class="xblock"><h3>Word by word</h3><div class="xgloss">${glossHTML(ph.base.parts)}</div></div>` + fills;
+}
+const openPhrase = ph => showExplain(phraseHTML(ph));
+const openWord = w => showExplain(`<div class="xhead"><span class="xword" style="font-size:30px">${w.ja}</span><span class="xrole">${esc(TYPE_NAME[w.type] || '')}</span></div>`
+  + `<div class="xhere">${esc(w.en)}</div><div class="xmeta" style="margin-bottom:10px">${esc([w.vg ? 'Verb group ' + w.vg : '', w.src === 'new' ? (w.tags.includes('added') ? 'Added word (not in the book)' : 'New word from a phrase') : ROWS[w.row].name].filter(Boolean).join(' · '))}</div>` + usesHTML(w));
+document.getElementById('answerSub').addEventListener('click', e => {
+  const b = e.target.closest('.gp, [data-word], [data-fb]'); if (!b) return;
+  b.blur();
+  if (b.dataset.fb !== undefined) openFeedback();
+  else if (b.dataset.word !== undefined) { if (CUR_WORD) openWord(CUR_WORD); }
+  else if (GLOSS_PARTS[+b.dataset.part]) openExplain(GLOSS_PARTS[+b.dataset.part]);
+});
+document.getElementById('exBody').addEventListener('click', e => {
+  const body = document.getElementById('exBody');
+  const n = e.target.closest('[data-note]'), gp = e.target.closest('.gp'), back = e.target.closest('[data-back]');
+  if (n) { body.insertAdjacentHTML('beforeend', noteHTML(noteOf(n.dataset.note), n.dataset.note)); n.remove(); }
+  else if (gp && EX.parts[+gp.dataset.part]) {                          // a part of the phrase shown: go into it
+    const html = body.innerHTML.replace(/^<button class="link xback" data-back>‹ Back<\/button>/, ''), parts = EX.parts;
+    EX.stack.push({html, parts}); showExplain(partHTML(parts[+gp.dataset.part]), true);
+  }
+  else if (back) { const v = EX.stack.pop(); EX.parts = v.parts; showExplain(v.html, true); }
+});
+
+// ---------- Feedback (after Reveal) ----------
+// Mark the card on screen good or bad, or write a better way to say it. Saved in the same place as review.html
+// (localStorage 'nihongo-drill:review', keyed by the same ids: phrase:<sid>, fill:<template>|<filler>, word:<sid>),
+// so it shows there and goes out with its Copy notes. Read fresh on every change, so an open review tab isn't overwritten.
+const FB_KEY = 'nihongo-drill:review';
+let CUR_FB = null;                                                       // {id, ja, en} of the card on screen
+const fbAll = () => { try { return JSON.parse(localStorage.getItem(FB_KEY)) || {}; } catch (e) { return {}; } };
+const fbGet = id => fbAll()[id] || {};
+function fbSet(id, patch) {
+  const all = fbAll(), m = {...(all[id] || {}), ...patch, t: new Date().toISOString()};
+  if (!m.mark) delete m.mark; if (!m.note) delete m.note;
+  if (!m.mark && !m.note) delete all[id]; else all[id] = m;
+  localStorage.setItem(FB_KEY, JSON.stringify(all));
+}
+function fbBtnHTML() {
+  const m = CUR_FB ? fbGet(CUR_FB.id) : {};
+  const state = [m.mark === 'good' ? '✓' : m.mark === 'bad' ? '✗' : '', m.note ? '✎' : ''].filter(Boolean).join(' ');
+  return `<button class="xwbtn fb${m.mark ? ' ' + m.mark : ''}" data-fb title="Mark this good or bad, or suggest a better way to say it">Feedback${state ? ' · ' + state : ''}</button>`;
+}
+const fbRefresh = () => { const b = document.querySelector('#answerSub [data-fb]'); if (b) b.outerHTML = fbBtnHTML(); };
+function fbPaint() {
+  const m = fbGet(CUR_FB.id), body = document.getElementById('fbBody');
+  body.querySelector('.g').classList.toggle('on', m.mark === 'good');
+  body.querySelector('.b').classList.toggle('on', m.mark === 'bad');
+  fbRefresh();
+}
+function openFeedback() {
+  if (!CUR_FB) return;
+  const m = fbGet(CUR_FB.id);
+  document.getElementById('fbBody').innerHTML = `<div class="xword">${CUR_FB.ja}</div><div class="xhere">${esc(CUR_FB.en)}</div>
+    <div class="fbacts"><button class="g" data-mark="good">✓ Good</button><button class="b" data-mark="bad">✗ Bad</button></div>
+    <textarea id="fbNote" placeholder="A better or other way to say it, or what's wrong">${esc(m.note || '')}</textarea>
+    <div class="fbmsg">Saved as you go. Also on the <a href="review.html" target="_blank">review page</a> (${esc(CUR_FB.id)}).</div>`;
+  document.getElementById('fbOverlay').classList.add('open');
+  fbPaint();
+}
+document.getElementById('fbBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-mark]'); if (!b) return;
+  fbSet(CUR_FB.id, {mark: fbGet(CUR_FB.id).mark === b.dataset.mark ? '' : b.dataset.mark}); fbPaint();
+});
+document.getElementById('fbBody').addEventListener('input', e => {
+  if (e.target.id !== 'fbNote') return;
+  fbSet(CUR_FB.id, {note: e.target.value.trim() ? e.target.value : ''}); fbRefresh();
+});
 
 // Settings lists the classes and the counters as two blocks
 const SETS = [
@@ -185,12 +454,17 @@ const SETS = [
 
 // What to practise can be chosen by class (the book), theme, or word type. settings.by says which one is
 // active; each keeps its own ticks (rows = classes, themes, types) so switching back loses nothing.
+// settings.deck picks Phrases (the default) or Words review. Phrases are chosen by class only.
 const axisOf = (it, by) => by === 'theme' ? it.theme : by === 'type' ? it.type : it.row;
 const axisIds = s => s.by === 'theme' ? s.themes : s.by === 'type' ? s.types : s.rows;
-const inSelection = (it, s) => axisIds(s).includes(axisOf(it, s.by));
-const selectedItems = s => ITEMS.filter(it => inSelection(it, s)).map(it => ({...it, key: axisOf(it, s.by)}));   // key = what "by group" order keeps together
-const countBy = k => ITEMS.reduce((m, it) => (m[it[k]] = (m[it[k]] || 0) + 1, m), {});
-const THEME_N = countBy('theme'), TYPE_N = countBy('type');
+const phrasesOn = s => s.deck !== 'words';
+const inSelection = (it, s) => (it.kind === 'p') === phrasesOn(s) && (it.kind === 'p' ? s.rows.includes(it.row) : axisIds(s).includes(axisOf(it, s.by)));
+const keyOf = (it, s) => it.kind === 'p' ? it.row : axisOf(it, s.by);    // what "by group" order keeps together
+const selectedItems = s => ALL.filter(it => inSelection(it, s)).map(it => ({...it, key: keyOf(it, s)}));
+const countBy = (items, k) => items.reduce((m, it) => (m[it[k]] = (m[it[k]] || 0) + 1, m), {});
+const THEME_N = countBy(WORD_ITEMS, 'theme'), TYPE_N = countBy(WORD_ITEMS, 'type');
+const ROW_N = {words: countBy(WORD_ITEMS, 'row'), phrases: countBy(PHRASE_ITEMS, 'row')};
+const deckNoun = (s, n) => phrasesOn(s) ? (n === 1 ? 'phrase' : 'phrases') : (n === 1 ? 'word' : 'words');
 const themeBlurb = t => t.topics.map(x => NIHONGO_TOPIC_NAMES[x] || x).join(', ');
 const chip = (attr, id, on, name, n, blurb) => `<button class="chip wide${on ? ' on' : ''}" data-${attr}="${id}" aria-pressed="${on}"><span>${name} <span style="opacity:.55">${n}</span></span><small>${blurb}</small></button>`;
 
@@ -200,7 +474,7 @@ const chip = (attr, id, on, name, n, blurb) => `<button class="chip wide${on ? '
 const CTYPE_ORDER = ['items', 'people', 'long things', 'age', 'minutes', 'hours', 'floors', 'small items'];
 const CTYPE_TESTS = [['small items', /small item/], ['items', /item/], ['people', /person|people/], ['long things', /long thing/], ['age', /year|old/], ['minutes', /minute/], ['hours', /hour/], ['floors', /floor|basement/]];
 const ctype = it => { for (const [n, re] of CTYPE_TESTS) if (re.test(it.en)) return n; return 'other'; };
-const STUDY = {by:'theme', hide:false, q:'', flags:new Set(), open:new Set(), groups:[], api:null, el:null};
+const STUDY = {by:'class', hide:false, q:'', flags:new Set(), open:new Set(), groups:[], api:null, el:null};
 const FLAGS = [['loan', 'Loanwords', it => it.loan], ['sapporo', 'Sapporo', it => it.sapporo], ['mine', 'My selection', it => STUDY.api && inSelection(it, STUDY.api.settings())]];
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
@@ -238,13 +512,17 @@ function studyGroups(items, by) {
   }
   return groups;
 }
-const tileHTML = it => `<button class="wtile" data-sid="${esc(it.sid)}"><span class="k">${it.ja}</span><span class="r">${esc(it.en)}</span></button>`;
+const tileHTML = it => `<div class="wtile" role="button" tabindex="0" data-sid="${esc(it.sid)}"><span class="k">${it.ja}</span><span class="r">${esc(it.en)}${it.fills ? `<span class="fills">${it.fills.length} fill-ins</span>` : ''}</span><button class="xinfo" data-info aria-label="Explain ${esc(it.raw)}" title="Explain">i</button></div>`;
 function drawStudy() {
-  const q = STUDY.q.trim().toLowerCase(), flags = [...STUDY.flags];
-  const items = ITEMS.filter(it => (!q || it.ja.replace(/​| /g, '').includes(q) || it.en.toLowerCase().includes(q)) && flags.every(f => FLAGS.find(x => x[0] === f)[2](it)));
+  const q = STUDY.q.trim().toLowerCase(), flags = [...STUDY.flags], s = STUDY.api.settings(), ph = phrasesOn(s);
+  if (ph && (STUDY.by === 'theme' || STUDY.by === 'type')) STUDY.by = 'class';     // phrases group by class only
+  const SRC = ph ? PHRASE_ITEMS : WORD_ITEMS;
+  const items = SRC.filter(it => (!q || it.ja.replace(/​| /g, '').includes(q) || it.en.toLowerCase().includes(q)) && flags.every(f => FLAGS.find(x => x[0] === f)[2](it)));
   STUDY.groups = studyGroups(items, STUDY.by);
   const force = !!q || flags.length > 0;                                 // searching or filtering: open everything that matches
-  STUDY.el.querySelector('.smeta').textContent = `${items.length} of ${ITEMS.length} words` + (STUDY.by === 'weak' ? ' (your weak words are the ones you marked Try again)' : '') + '. Tap a word to flip it.';
+  STUDY.el.querySelector('.smeta').textContent = `${items.length} of ${SRC.length} ${deckNoun(s, SRC.length)}` + (STUDY.by === 'weak' ? ` (your weak ${deckNoun(s, 2)} are the ones you marked Try again)` : '') + (ph ? '. Templates (with ～) get a different word in the slot each time they come up.' : '') + '. Tap a card to flip it.';
+  STUDY.el.querySelectorAll('[data-by=theme],[data-by=type]').forEach(b => { b.style.display = ph ? 'none' : ''; });
+  STUDY.el.querySelector('[data-by=weak]').textContent = ph ? 'Weak phrases' : 'Weak words';
   STUDY.el.classList.toggle('hide-en', STUDY.hide);
   STUDY.el.querySelectorAll('[data-by]').forEach(b => b.classList.toggle('on', b.dataset.by === STUDY.by));
   STUDY.el.querySelector('[data-hide]').classList.toggle('on', STUDY.hide);
@@ -254,7 +532,7 @@ function drawStudy() {
     const inner = g.subs ? g.subs.map(sb => `<div class="subh">${esc(sb.name)} <span class="sc">${sb.items.length}</span></div><div class="stiles">${sb.items.map(tileHTML).join('')}</div>`).join('')
                          : `<div class="stiles">${g.items.map(tileHTML).join('')}</div>`;
     return `<details class="sec" data-gid="${g.id}"${open ? ' open' : ''}><summary><span>${esc(g.name)}</span><span class="sc">${g.items.length}</span><button class="link sp" data-sec="${i}">Practise these</button></summary><div class="sbody">${inner}</div></details>`;
-  }).join('') : `<div class="sempty">${STUDY.by === 'weak' && !q && !flags.length ? 'Nothing here yet. Words you mark Try again will collect here.' : 'No words match.'}</div>`;
+  }).join('') : `<div class="sempty">${STUDY.by === 'weak' && !q && !flags.length ? `Nothing here yet. ${cap(deckNoun(STUDY.api.settings(), 2))} you mark Try again will collect here.` : 'Nothing matches.'}</div>`;
 }
 function renderStudy(el, api) {
   STUDY.api = api; STUDY.el = el;
@@ -276,7 +554,16 @@ document.getElementById('study').addEventListener('click', e => {
   else if (b.dataset.hide !== undefined) { STUDY.hide = !STUDY.hide; STUDY.el.querySelectorAll('.wtile.flip').forEach(x => x.classList.remove('flip')); drawStudy(); }
   else if (b.dataset.flag) { STUDY.flags.has(b.dataset.flag) ? STUDY.flags.delete(b.dataset.flag) : STUDY.flags.add(b.dataset.flag); drawStudy(); }
   else if (b.dataset.sec !== undefined) { e.preventDefault(); STUDY.api.practice(STUDY.groups[+b.dataset.sec].items); }
-  else if (b.classList.contains('wtile')) b.classList.toggle('flip');
+});
+document.getElementById('study').addEventListener('click', e => {                 // tiles: tap to flip, "i" to explain
+  const info = e.target.closest('[data-info]'), tile = e.target.closest('.wtile'); if (!tile) return;
+  const it = BY_SID[tile.dataset.sid];
+  if (info) { info.blur(); it.kind === 'p' ? openPhrase(it) : openWord(it); }
+  else tile.classList.toggle('flip');
+});
+document.getElementById('study').addEventListener('keydown', e => {
+  const tile = e.target.classList && e.target.classList.contains('wtile') ? e.target : null;
+  if (tile && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tile.classList.toggle('flip'); }
 });
 document.getElementById('study').addEventListener('input', e => { if (e.target.classList.contains('sinput')) { STUDY.q = e.target.value; drawStudy(); } });
 document.getElementById('study').addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.gid) { d.open ? STUDY.open.add(d.dataset.gid) : STUDY.open.delete(d.dataset.gid); } }, true);
@@ -286,32 +573,45 @@ const ORDERS = [['row','By group'], ['mixed','Fully mixed']];
 const seg = (field, cur, opts) => '<div class="seg">' + opts.map(([v, label]) =>
   `<button data-set="${field}" data-v="${v}" class="${v === cur ? 'on' : ''}">${label}</button>`).join('') + '</div>';
 
-DrillCore.create({
+let CUR = null;                                                          // current settings, kept by applySettings
+const DRILL = DrillCore.create({
   id: 'nihongo-drill',
   modes: ['read'],   // read only for now (Japanese -> English); other directions can come later
   flow: 'grade',     // Reveal, then Try again / Got it (no Peek)
   study: {label: 'Study', render: renderStudy},   // before a round starts: browse the words, flip to check
   labels: {reveal:'Reveal', missed:'Try again', got:'Got it'},
-  defaults: {mode:'read', order:'row', timer:true, by:'class', rows:['c1'], themes:THEME_IDS.slice(), types:TYPE_IDS.slice()},
+  defaults: {mode:'read', deck:'phrases', order:'row', timer:true, by:'class', rows:['c1'], themes:THEME_IDS.slice(), types:TYPE_IDS.slice()},
   sanitize(s){
     if (!s || !Array.isArray(s.rows)) return null;
     const rows = s.rows.filter(id => ROWS[id]);
     const keep = (list, ids) => Array.isArray(list) ? list.filter(id => ids.includes(id)) : ids.slice();   // settings saved before themes/types existed: all ticked
-    const out = {mode:'read', order: s.order === 'mixed' ? 'mixed' : 'row', timer: s.timer !== false,
+    const out = {mode:'read', deck: s.deck === 'words' ? 'words' : 'phrases', order: s.order === 'mixed' ? 'mixed' : 'row', timer: s.timer !== false,
                  by: ['class', 'theme', 'type'].includes(s.by) ? s.by : 'class', rows, themes: keep(s.themes, THEME_IDS), types: keep(s.types, TYPE_IDS)};
+    if (phrasesOn(out) && !PHRASE_ITEMS.some(it => out.rows.includes(it.row))) out.rows = ['c1'];          // no phrases in the ticked classes
     return axisIds(out).length ? out : null;                                                                // nothing ticked: fall back to the defaults
   },
   fullItems: selectedItems,
   inScope: (it, s) => inSelection(it, s),
   itemFromSid: sid => BY_SID[sid] || null,
+  applySettings(s){
+    CUR = s;
+    document.querySelectorAll('#deckSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === s.deck));
+  },
   brand: () => ['語', 'Nihongo Drill'],
   prompts: {
     write: '',
-    read: 'Recall the meaning of each Japanese word, then reveal to check.',
+    get read(){ return CUR && !phrasesOn(CUR) ? 'Recall the meaning of each Japanese word, then reveal to check.'
+                                              : 'Say what each phrase means, then reveal to check it word by word.'; },
   },
-  view: it => ({front:{text: it.ja, glyph:true}, back:{text: it.en, glyph:false, cls: it.en.length > 24 ? 'xs' : 'sm'}}),
-  tile: it => ({main: it.ja, sub: it.en}),
-  fullHint: (s, n) => `${n} words from your selected groups.`,
+  view(it){
+    if (it.kind !== 'p') { CUR_WORD = it; CUR_FB = {id: 'word:' + it.sid, ja: it.ja, en: it.en};
+      return {front:{text: it.ja, glyph:true}, back:{text: it.en, glyph:false, cls: it.en.length > 24 ? 'xs' : 'sm', subHtml: `<div class="cardacts"><button class="xwbtn" data-word>Explain${(USES[it.sid] || []).length ? ' · in ' + USES[it.sid].length + ' phrase' + (USES[it.sid].length > 1 ? 's' : '') : ''}</button>${fbBtnHTML()}</div>`}}; }
+    const f = shown(it); GLOSS_PARTS = f.parts;
+    CUR_FB = {id: f.filler ? 'fill:' + it.sid + '|' + f.filler : 'phrase:' + it.sid, ja: f.ja, en: f.en};
+    return {front:{text: f.ja, glyph:true, cls: fitCls(f.ja)}, back:{text: f.en, glyph:false, cls: 'xs', subHtml: glossHTML(f.parts) + `<div class="cardacts">${fbBtnHTML()}</div>`}};
+  },
+  tile: it => { const f = it.kind === 'p' ? (FILL_OF.get(it) || it.base) : it; return {main: f.ja, sub: esc(f.en)}; },
+  fullHint: (s, n) => `${n} ${deckNoun(s, n)} from your selected ${phrasesOn(s) ? 'classes' : 'groups'}.`,
 
   settingsHTML(d){
     const sel = new Set(axisIds(d));
@@ -323,19 +623,23 @@ DrillCore.create({
     </div>`;
     const blocks = d.by === 'theme' ? block('themes', 'Themes', NIHONGO_THEMES.map(t => chip('theme', t.id, sel.has(t.id), t.name, THEME_N[t.id] || 0, themeBlurb(t))).join(''))
                  : d.by === 'type'  ? block('types', 'Word types', NIHONGO_TYPES.map(t => chip('type', t.id, sel.has(t.id), t.name, TYPE_N[t.id] || 0, t.blurb)).join(''))
-                 : SETS.map(g => block(g.id, g.name, g.rows.map(id => chip('row', id, sel.has(id), ROWS[id].name, ROWS[id].items.length, ROWS[id].blurb)).join(''))).join('');
+                 : SETS.map(g => block(g.id, g.name, g.rows.map(id => chip('row', id, sel.has(id), ROWS[id].name, ROW_N.words[id] || 0, ROWS[id].blurb)).join(''))).join('');
+    const phraseBlock = block('classes', 'Classes', SETS[0].rows.map(id => chip('row', id, d.rows.includes(id), ROWS[id].name, ROW_N.phrases[id] || 0, ROWS[id].blurb)).join(''));
     return `
     ${DrillCore.section('What to practise')}
+    <div class="opt"><div><div class="lbl">Practise</div><div class="hint">Phrases: the book's phrases, so words are learnt in use. Words: review the words on their own.</div></div>
+      ${seg('deck', d.deck, [['phrases','Phrases'],['words','Words']])}</div>
+    ${phrasesOn(d) ? phraseBlock : `
     <div class="opt"><div><div class="lbl">Choose by</div><div class="hint">Pick words by the book's classes, by theme (food, family, getting around...) or by word type (verbs, nouns...). Each keeps its own ticks.</div></div>
       ${seg('by', d.by, [['class','Class'],['theme','Theme'],['type','Type']])}</div>
-    ${blocks}
+    ${blocks}`}
     ${DrillCore.section('How the round runs')}
     <div class="opt"><div><div class="lbl">Order</div><div class="hint">By group: finish one shuffled group before the next.</div></div>
       ${seg('order', d.order, ORDERS)}</div>
     <div class="opt"><div><div class="lbl">Timer</div><div class="hint">Times how long you take to reveal each card and shows it in Reveal all.</div></div>
       ${seg('timer', d.timer ? '1' : '0', [['1','On'],['0','Off']])}</div>`;
   },
-  settingsCount: d => ITEMS.filter(it => inSelection(it, d)).length,
+  settingsCount: d => ALL.filter(it => inSelection(it, d)).length,
   onSettingsClick(b, d){
     if (b.dataset.set === 'timer') { d.timer = b.dataset.v === '1'; return; }
     if (b.dataset.set) { d[b.dataset.set] = b.dataset.v; return; }
@@ -351,6 +655,10 @@ DrillCore.create({
     }
     d[A.key] = A.all.filter(id => set.has(id));
   },
+});
+document.getElementById('deckSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; b.blur();
+  if (CUR && b.dataset.v !== CUR.deck) DRILL.setSettings({deck: b.dataset.v});
 });
 </script>
 <script src="../drill-core/switcher.js"></script>

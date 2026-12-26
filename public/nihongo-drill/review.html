@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Nihongo Drill: review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* A checking tool for the data in data.js and phrases.js (see src/nihongo-drill/REVIEW.md). Not part of the drill.
+   Standalone: it doesn't load drill-core/ui.css (its class names clash); the pink theme colours are copied here. */
+:root{--bg:#fbf0f4;--card:#fffafc;--ink:#26181f;--muted:#86707b;--line:#efdbe4;--accent:#c2255c;--accent-soft:#fbdce8;--accent-ink:#ffffff}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1218;--card:#281b22;--ink:#f7e9ef;--muted:#b49ca8;--line:#46303b;--accent:#f06595;--accent-soft:#4a2433;--accent-ink:#1c1218}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif}
+:root{
+  --good:#2e7d32;--good-soft:#e3f2e4;--bad:#c62828;--bad-soft:#fbe3e1;
+  /* Grammar roles (provisional colours, PLAN.md 11a) */
+  --r-n:#1f5fa8;--r-v:#b3261e;--r-adj:#2e7d32;--r-adv:#8a5a00;--r-p:#7b2cbf;--r-cop:#5f6b7a;--r-fix:#a0436f;--r-slot:#86707b;
+}
+@media (prefers-color-scheme:dark){:root{
+  --good:#66bb6a;--good-soft:#1d3320;--bad:#ff7a70;--bad-soft:#3d1f1d;
+  --r-n:#7fb2f0;--r-v:#ff8a80;--r-adj:#7bd389;--r-adv:#f0b955;--r-p:#c79bff;--r-cop:#a8b3c2;--r-fix:#f08cbb;--r-slot:#b49ca8;
+}}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 80px}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px 10px}
+header.top .in{max-width:980px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+h1{font-size:20px;margin:0;font-weight:800}
+h1 small{font-weight:600;color:var(--muted);font-size:14px}
+.prog{font-size:14px;color:var(--muted);font-weight:600}
+.prog b{color:var(--ink)}
+.tools{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{font:inherit;font-size:13px;font-weight:700;border:0;background:none;color:var(--ink);padding:6px 11px;cursor:pointer}
+.seg button.on{background:var(--accent);color:var(--accent-ink,#fff)}
+input[type=search]{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);min-width:150px;flex:1;max-width:260px}
+.tbtn{font:inherit;font-size:13px;font-weight:700;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tbtn.warn{color:var(--bad)}
+.intro{color:var(--muted);font-size:14px;line-height:1.5;margin:16px 0 0}
+.intro code{font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin:10px 0 0;color:var(--muted)}
+
+details.sec{margin-top:26px}
+details.sec>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary h2{font-size:19px;margin:0;font-weight:800}
+details.sec>summary h2::before{content:'▸ ';color:var(--muted)}
+details.sec[open]>summary h2::before{content:'▾ '}
+.count{font-size:13px;color:var(--muted);font-weight:700}
+.secnote{color:var(--muted);font-size:14px;margin:6px 0 0;line-height:1.45}
+h3{font-size:15px;margin:18px 0 6px;font-weight:800;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h3 .count{font-weight:600}
+.bulk{font:inherit;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.bulk.armed{color:var(--good);border-color:var(--good)}
+
+.item{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:6px 0;padding:8px 10px}
+.item.good{border-color:var(--good);background:linear-gradient(90deg,var(--good-soft),var(--card) 40%)}
+.item.bad{border-color:var(--bad);background:linear-gradient(90deg,var(--bad-soft),var(--card) 40%)}
+.item.q{border-style:dashed}
+.item.approved{opacity:.6}
+.item.auto{opacity:.75}
+.item.flag:not(.good):not(.bad){border-color:var(--accent)}
+.why{margin-top:6px;font-size:14px;color:var(--accent);font-weight:600;line-height:1.4}
+.why::before{content:'Why: ';color:var(--muted);font-weight:700}
+.tag.claude{color:var(--muted);border-style:dashed}
+.banner{margin-top:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;line-height:1.5}
+.tag.ok{color:var(--good);border-color:var(--good);margin-left:auto}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.main{flex:1;min-width:220px;display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}
+.ja{font-family:'Klee One',serif;font-weight:600;font-size:22px;line-height:1.35}
+.en{font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.tag.hl{color:var(--accent);border-color:var(--accent)}
+.qtext{font-size:15px;line-height:1.45}
+.acts{display:flex;gap:4px;margin-left:auto}
+.acts button{font:inherit;font-size:13px;font-weight:800;width:34px;height:32px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.acts button.g.on{background:var(--good);border-color:var(--good);color:#fff}
+.acts button.b.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.acts button.n.on{border-color:var(--accent);color:var(--accent)}
+textarea.note{display:block;width:100%;margin-top:8px;font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:58px;resize:vertical}
+
+/* Phrase parts */
+.parts{font-family:'Klee One',serif;font-weight:600;font-size:24px;line-height:1.5}
+.parts .pt{padding:0 1px;border-bottom:3px solid currentColor}
+.pt.n{color:var(--r-n)} .pt.v{color:var(--r-v)} .pt.adj-i,.pt.adj-na{color:var(--r-adj)} .pt.adv{color:var(--r-adv)}
+.pt.p{color:var(--r-p);border-bottom-style:double;border-bottom-width:4px}
+.pt.fill{border-bottom-style:dotted;border-bottom-width:3px} /* the word filling a template's slot */
+.pt.cop{color:var(--r-cop)} .pt.pre,.pt.suf,.pt.exp{color:var(--r-fix)} .pt.slot{color:var(--r-slot);border-bottom-style:dotted}
+.pt.opt{opacity:.7}
+table.pt-t{border-collapse:collapse;margin-top:6px;font-size:14px;width:100%;table-layout:fixed}
+table.pt-t td:nth-child(1){width:30%} table.pt-t td:nth-child(2){width:34%}
+table.pt-t td{padding:3px 8px 3px 0;border-top:1px solid var(--line);vertical-align:top}
+table.pt-t td:first-child{font-family:'Klee One',serif;font-weight:600;font-size:17px;white-space:nowrap}
+table.pt-t .lk{color:var(--muted);font-size:12.5px}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.hidden{display:none!important}
+
+/* Notes panel */
+#panel{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px}
+#panel .box{background:var(--card);border-radius:10px;max-width:760px;width:100%;max-height:90vh;display:flex;flex-direction:column;padding:16px;gap:10px}
+#panel textarea{flex:1;min-height:50vh;font:13px/1.45 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#panel .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+#panel .msg{margin-right:auto;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1>Nihongo review <small>data.js + phrases.js</small></h1>
+  <span class="prog" id="prog"></span>
+  <div class="tools">
+    <div class="seg" id="filter">
+      <button data-f="all" class="on">All</button><button data-f="todo">To review</button><button data-f="good">Good</button><button data-f="bad">Bad</button><button data-f="note">Has note</button>
+    </div>
+    <input type="search" id="q" placeholder="Search Japanese or English">
+    <button class="tbtn" id="copyBtn">Copy notes</button>
+    <button class="tbtn" id="saveBtn">Save file</button>
+    <button class="tbtn" id="loadBtn">Load file</button>
+    <input type="file" id="loadFile" accept="application/json" class="hidden">
+    <button class="tbtn warn" id="clearBtn">Clear all</button>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <p class="intro">Mark each item <b>✓ good</b> or <b>✗ bad</b>, and use <b>✎</b> to suggest a change. Marks are saved in this browser as you go.
+  When you're done, <b>Copy notes</b> gives a list of everything marked bad or with a note, to paste back to Claude. <b>Save file</b> / <b>Load file</b> move your marks to another browser.
+  Items are keyed by their card id, so marks survive edits to the English or the order. Same sections as <code>src/nihongo-drill/REVIEW.md</code>.</p>
+  <div class="legend" id="legend"></div>
+  <div id="out"></div>
+</div>
+
+<div id="panel" class="hidden"><div class="box">
+  <strong>Review notes</strong>
+  <textarea id="panelText" readonly></textarea>
+  <div class="btns"><span class="msg" id="panelMsg"></span><button class="tbtn" id="panelCopy">Copy</button><button class="tbtn" id="panelClose">Close</button></div>
+</div></div>
+
+<script src="data.js"></script>
+<script src="phrases.js"></script>
+<script src="grammar.js"></script>
+<script>
+// ---------- Data ----------
+const strip = s => s.split('·').join('');
+const head = s => s.split(' / ')[0].split('/')[0].split('、')[0];
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const THEME_OF = {}; NIHONGO_THEMES.forEach(t => t.topics.forEach(tp => THEME_OF[tp] = t.name));
+const TYPE_NAME = Object.fromEntries(NIHONGO_TYPES.map(t => [t.id, t.name]));
+const GROUP_NAME = Object.fromEntries(NIHONGO_GROUPS.map(g => [g.id, g.name]));
+
+function parseWords(text, src) {
+  const out = []; let g = null;
+  text.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+    if (l[0] === '@') { g = l.slice(1); return; }
+    const [ja, en, topic, kind, vg, type, tags] = l.split('|');
+    out.push({id: g + ':' + strip(ja), g, ja: strip(ja), en, topic, kind, vg, type, tags: (tags || '').split(',').filter(Boolean), src});
+  });
+  return out;
+}
+const WORDS = parseWords(NIHONGO_TEXT, 'book'), NEW = parseWords(NIHONGO_NEW_WORDS, 'new');
+const BY_ID = Object.fromEntries([...WORDS, ...NEW].map(w => [w.id, w]));
+const PARTS = {}; (() => { let p = null;
+  NIHONGO_PHRASE_PARTS.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+    if (l[0] === '@') { p = l.slice(1); PARTS[p] = []; return; }
+    const [text, gloss, role, link, form] = l.split('|').map(s => s.trim());
+    PARTS[p].push({text, gloss, role, link, form});
+  }); })();
+
+// Approved in bulk (recorded in REVIEW.md, Decided). These aren't shown for review, or counted;
+// "Show approved" lists them, read-only.
+const APPROVED = [
+  {sec: 'words', date: '2026-12-24', label: 'Nouns & pronouns (the book\'s word list)', test: w => w.src === 'book' && w.type === 'noun'},
+];
+const approvedBy = (sec, w) => APPROVED.find(a => a.sec === sec && a.test(w));
+let SHOW_APPROVED = false;
+
+// Claude's first pass (2026-12-25): every item except the questions and those listed in NEEDS_YOU looked right
+// (correct Japanese and English, type, verb group). NOT checked against the book: Claude can't see it.
+// These are hidden unless "Show Claude-checked" is on, or you've marked one bad or written a note on it.
+const CLAUDE_DATE = '2026-12-25';
+// The 7 items flagged on 2026-12-25 were accepted and fixed (REVIEW.md, Decided). Add new flags here as {id: reason}.
+const NEEDS_YOU = {
+  'word:c6:ほしみ': 'JR station added for ～いき (2026-12-25). Right name, reading and English?',
+  'word:c6:いしかりとうべつ': 'JR station added for ～いき (2026-12-25). Right name, reading and English?',
+  'word:c6:えべつ': 'JR station added for ～いき (2026-12-25). Right name, reading and English?',
+  'word:c6:きたひろしま': 'JR station added for ～いき (2026-12-25). Right name, reading and English?',
+  'word:c6:ちとせ': 'JR station added for ～いき (2026-12-25). Right name, reading and English?',
+  'word:c6:おたる': 'JR station added for ～いき (2026-12-25). Right name, reading and English?',
+  'word:c6:いわみざわ': 'JR station added for ～いき (2026-12-25). Right name, reading and English?',
+  'word:c6:とまこまい': 'JR station added for ～いき (2026-12-25). Right name, reading and English?',
+  'word:c6:あさひかわ': 'JR station added for ～いき (2026-12-25). Right name, reading and English?',
+  'word:c1:にほん': 'Added for ～じん (2026-12-25). Right word and English?',
+  'word:c1:アメリカ': 'Added for ～じん (2026-12-25). Right word and English?',
+  'word:c1:イギリス': 'Added for ～じん (2026-12-25). Right word and English?',
+  'word:c1:オーストラリア': 'Added for ～じん (2026-12-25). Right word and English?',
+  'word:c1:カナダ': 'Added for ～じん (2026-12-25). Right word and English?',
+  'word:c1:ちゅうごく': 'Added for ～じん (2026-12-25). Right word and English?',
+  'word:c1:かんこく': 'Added for ～じん (2026-12-25). Right word and English?',
+  'word:c1:フランス': 'Added for ～じん (2026-12-25). Right word and English?',
+  'word:c2:コンビニ': 'Added for ～で かいました (2026-12-25). Right word and English?',
+  'word:c2:スーパー': 'Added for ～で かいました (2026-12-25). Right word and English?',
+};
+const claudeOk = id => !id.startsWith('q:') && !id.startsWith('note:') && !NEEDS_YOU[id];   // Claude's own notes always need you
+let SHOW_CLAUDE = false;
+
+// Deliberate changes and questions (REVIEW.md), shown as their own items
+const FLAGGED = {'c1:く': 'Book says "word"', 'c7:２わりびき': 'Book says "2% discount"', 'c7:じゅっパーセント': 'Book prints only "10%"', 'c7:じゅっパーセントびき': 'Book prints only "10%"'};
+const QUESTIONS = {
+  words: [
+    ['counters-en', 'Counters: the book gives only numerals. The English was written to say which counter ("1 person", "1 long thing", "1 year old"...).'],
+    ['counter-subgroups', 'Counter sub-groups on the Study page (items, people, long things, age...) are worked out from the English.'],
+  ],
+  parts: [
+    ['verb-endings', 'Verb endings stay attached (かいました is one part; the forms popup explains ました). Or split them into their own parts?'],
+    ['o-prefix', 'The polite お is split off only where the word is used without it too (お·いくつ, (お)·ひさしぶり); it stays attached in おねがい, おめしあがり, おつけします.'],
+    ['irasshaimase', 'いらっしゃいませ is kept whole, not split into its grammar.'],
+    ['suffix-links', 'Suffix cards (～じん, ～さい, ～せん, ～ばんせん, ～いき, ～ください) link to grammar notes, not to new word cards.'],
+  ],
+  added: [
+    ['more-stations', 'Any stations or destinations to add (e.g. JR destinations such as おたる)?'],
+  ],
+  slots: [
+    ['raw-meats', '～に します includes raw meats (ぎゅうにく, ぶたにく, とりにく), which read oddly in a restaurant. Keep or drop?'],
+    ['shops', '～で かいました has only two places (えき, ゆうびんきょく): the deck has no shops. Add コンビニ (not in the book) or wait for more scans?'],
+    ['kudasai-count', '～ください takes ひとつ to いつつ only. Go up to とお?'],
+    ['sai-whole', '～さい is filled with the book\'s age cards as whole phrases (they already end in さい).'],
+    ['jin', '～じん has no fillers: the book has no countries. Leave until more scans, or add some?'],
+  ],
+};
+
+// Filled phrases from the templates (same rules as tools/expand-slots.cjs)
+function fills(tid) {
+  const t = NIHONGO_SLOTS[tid], tpl = BY_ID[tid], out = [], seen = new Set();
+  t.groups.forEach(gr => {
+    const ids = [...(gr.words || []), ...[...WORDS, ...NEW].filter(w => (gr.topics || []).includes(w.topic) && w.kind === 'w').map(w => w.id)]
+      .filter(id => !(gr.not || []).includes(id) && !seen.has(id));
+    ids.forEach(id => { seen.add(id); const w = BY_ID[id]; if (!w) return;
+      const after = gr.after ? gr.after.split('|').map(s => s.trim()) : null;
+      const ja = gr.whole ? head(w.ja) : strip(tpl.ja).replace('～', head(w.ja) + (after ? after[0] : ''));
+      const en = cap((gr.en || t.en).replace('{x}', (t.say || {})[id] || w.en));
+      // parts: the template's, with the slot filled (and any group overrides)
+      const parts = gr.whole ? [{text: head(w.ja), gloss: w.en, role: 'n', link: id}] :
+        PARTS[tid].flatMap(p => p.role === 'slot'
+          ? [{text: head(w.ja), gloss: (t.say || {})[id] || w.en, role: 'n', fill: true, link: id}, ...(after ? [{text: after[0], gloss: after[1], role: after[2], link: after[3]}] : [])]
+          : [gr.parts && gr.parts[p.text] ? {...p, gloss: gr.parts[p.text][0], link: gr.parts[p.text][1]} : p]);
+      out.push({id: 'fill:' + tid + '|' + id, ja, en, parts, filler: w});
+    });
+  });
+  return out;
+}
+
+// ---------- Marks (saved per browser) ----------
+const KEY = 'nihongo-drill:review';
+let MARKS = {}; try { MARKS = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+const save = () => localStorage.setItem(KEY, JSON.stringify(MARKS));
+// Feedback from the drill (index.html) writes the same store: reload when another tab changes it
+window.addEventListener('storage', e => { if (e.key === KEY) { MARKS = load(); render(); } });
+let ITEMS = {}, CLAUDE_HIDDEN = {};   // id -> {label, sec, auto}, for counts and the notes export; hidden counts per section
+
+// ---------- Rendering ----------
+const ROLE_NAMES = {n: 'noun', v: 'verb', 'adj-i': 'い-adj', 'adj-na': 'な-adj', adv: 'adverb', p: 'particle', cop: 'です', pre: 'prefix', suf: 'suffix', exp: 'expression', slot: 'slot (～)'};
+const LEGEND = [['n', 'noun'], ['v', 'verb'], ['adj-i', 'adjective'], ['adv', 'adverb'], ['p', 'particle'], ['cop', 'です'], ['suf', 'prefix / suffix / set phrase'], ['slot', 'slot']];
+document.getElementById('legend').innerHTML = 'Part colours (provisional): ' + LEGEND.map(([r, n]) =>
+  `<span><span class="pt ${r}" style="border:0"><span class="swatch" style="background:currentColor"></span></span>${n}</span>`).join('');
+
+const linkText = l => !l ? '' : l[0] === '+' ? 'new word ' + l.slice(1) : l.includes(':') ? 'card ' + l : 'note: ' + l;
+const partsHTML = parts => '<span class="parts">' + parts.map(p => {
+  const opt = /^\(.*\)$/.test(p.text), t = opt ? p.text.slice(1, -1) : p.text;
+  return `<span class="pt ${p.role}${p.fill ? ' fill' : ''}${opt ? ' opt' : ''}" title="${esc(p.gloss)}">${esc(opt ? '(' + t + ')' : t)}</span>`; }).join(' ') + '</span>';
+const partsTable = parts => '<table class="pt-t">' + parts.map(p =>
+  `<tr><td><span class="pt ${p.role}" style="border:0">${esc(p.text)}</span></td><td>${esc(p.gloss)}</td><td class="lk">${ROLE_NAMES[p.role] || p.role}${p.form ? ' · form: ' + p.form : ''}${p.link ? ' · ' + esc(linkText(p.link)) : ''}</td></tr>`).join('') + '</table>';
+const tags = list => list.filter(Boolean).map(t => Array.isArray(t) ? `<span class="tag hl">${esc(t[0])}</span>` : `<span class="tag">${esc(t)}</span>`).join('');
+
+function item(id, sec, label, body, opts = {}) {
+  const m = MARKS[id] || {}, auto = claudeOk(id) && m.mark !== 'bad' && !m.note;
+  if (auto && !SHOW_CLAUDE) { CLAUDE_HIDDEN[sec] = (CLAUDE_HIDDEN[sec] || 0) + 1; return ''; }
+  ITEMS[id] = {sec, label, auto};
+  const why = NEEDS_YOU[id] ? `<div class="why">${esc(NEEDS_YOU[id])}</div>` : '';
+  if (auto) body += `<span class="tag claude">Claude: looks good</span>`;
+  return `<div class="item${opts.q ? ' q' : ''}${auto ? ' auto' : ''}${NEEDS_YOU[id] ? ' flag' : ''}${m.mark ? ' ' + m.mark : ''}" data-id="${esc(id)}" data-search="${esc(label)}">
+    <div class="row">${body}<div class="acts">
+      <button class="g${m.mark === 'good' ? ' on' : ''}" data-act="good" title="Good" aria-label="Good">✓</button>
+      <button class="b${m.mark === 'bad' ? ' on' : ''}" data-act="bad" title="Bad" aria-label="Bad">✗</button>
+      <button class="n${m.note ? ' on' : ''}" data-act="note" title="Suggest a change" aria-label="Suggest a change">✎</button></div></div>
+    ${why}<textarea class="note${m.note ? '' : ' hidden'}" placeholder="Suggested change">${esc(m.note || '')}</textarea></div>`;
+}
+const wordBody = (w, extra) => `<div class="main"><span class="ja">${esc(w.ja)}</span><span class="en">${esc(w.en)}</span>
+   <span class="meta">${tags([FLAGGED[w.id] && [FLAGGED[w.id]], TYPE_NAME[w.type], w.vg && 'group ' + w.vg, THEME_OF[w.topic] + ' › ' + (NIHONGO_TOPIC_NAMES[w.topic] || w.topic), ...extra])}</span></div>`;
+const wordRow = (w, sec, extra = []) => { const a = approvedBy(sec, w);
+  return a ? `<div class="item good approved" data-search="${esc(w.ja + ' = ' + w.en)}"><div class="row">${wordBody(w, extra)}<span class="tag ok">approved ${a.date}</span></div></div>`
+           : item('word:' + w.id, sec, `${w.ja} = ${w.en}`, wordBody(w, extra)); };
+const question = (sec, [id, text]) => item('q:' + id, sec, text, `<div class="main"><span class="qtext">${esc(text)}</span></div>`, {q: true});
+const bulk = '<button class="bulk" data-bulk>Mark the rest good</button>';
+const section = (id, title, note, inner) =>
+  `<details class="sec" open data-sec="${id}"><summary><h2>${title}</h2><span class="count" data-count="${id}"></span></summary><p class="secnote">${note}</p>${inner}</details>`;
+
+function render() {
+  ITEMS = {}; CLAUDE_HIDDEN = {};
+  let html = '';
+  // 1-2. Word list
+  const byGroup = {}; WORDS.filter(w => SHOW_APPROVED || !approvedBy('words', w)).forEach(w => (byGroup[w.g] = byGroup[w.g] || []).push(w));
+  const appr = APPROVED.filter(a => a.sec === 'words').map(a => `${a.label}: ${WORDS.filter(a.test).length} words, approved ${a.date}`);
+  html += section('words', '1-2. Word list', 'Every card in <code>data.js</code>, against the book: Japanese, English, word type, verb group and theme. The four deliberate changes are tagged in pink.' +
+    (appr.length ? `<br><b>Not shown, already approved:</b> ${appr.join('; ')}. <button class="bulk" id="showAppr">${SHOW_APPROVED ? 'Hide' : 'Show'} approved</button>` : ''),
+    '<div class="grp">' + QUESTIONS.words.map(q => question('words', q)).join('') + '</div>' +
+    NIHONGO_GROUPS.filter(g => byGroup[g.id]).map(g => `<div class="grp"><h3>${esc(g.name)} <span class="count"><span class="gcount"></span>${esc(g.blurb)}</span>${bulk}</h3>${byGroup[g.id].map(w => wordRow(w, 'words')).join('')}</div>`).join(''));
+  // 3. Phrase parts
+  html += section('parts', '3. Phrase parts', 'The book\'s 27 phrases, split into parts. Hover a part for its gloss; the table gives each part\'s gloss, role, form and what the popup will open.',
+    '<div class="grp">' + QUESTIONS.parts.map(q => question('parts', q)).join('') + '</div><div class="grp"><h3>Phrases' + bulk + '</h3>' +
+    Object.keys(PARTS).map(pid => { const w = BY_ID[pid];
+      return item('phrase:' + pid, 'parts', `${strip(w.ja)} = ${w.en}`,
+        `<div class="main" style="display:block"><div>${partsHTML(PARTS[pid])} <span class="en">&nbsp;${esc(w.en)}</span> <span class="meta" style="display:inline-flex">${tags([GROUP_NAME[w.g]])}</span></div>${partsTable(PARTS[pid])}</div>`); }).join('') + '</div>');
+  // 4. New words from the phrases
+  const phraseWords = NEW.filter(w => w.tags.includes('phrase')), added = NEW.filter(w => w.tags.includes('added'));
+  const usedIn = id => Object.keys(PARTS).filter(p => PARTS[p].some(x => BY_ID[id].ja.split(' / ').some(j => x.link === '+' + j))).map(p => strip(BY_ID[p].ja));
+  html += section('new', '4. New words from the phrases', 'Words found inside the phrases that aren\'t cards yet. They join Words review once checked. Verb groups were assigned by Claude.',
+    '<div class="grp"><h3>Words' + bulk + '</h3>' + phraseWords.map(w => wordRow(w, 'new', [GROUP_NAME[w.g], ...usedIn(w.id).map(p => 'in ' + p)])).join('') + '</div>');
+  // 5. Added words
+  html += section('added', '5. Words added to fill templates', '<b>Not from the book.</b> Added so the travel templates (～せん, ～ばんせん, ～いき) have something to fill them.',
+    '<div class="grp">' + QUESTIONS.added.map(q => question('added', q)).join('') + '</div><div class="grp"><h3>Words' + bulk + '</h3>' +
+    added.map(w => wordRow(w, 'added', w.tags.filter(t => t !== 'added'))).join('') + '</div>');
+  // 6. Slot fillers
+  html += section('slots', '6. Slot fillers', 'Every phrase the templates make. The drill shows one of these each time the template card comes up. Fillers not from the book are tagged.',
+    '<div class="grp">' + QUESTIONS.slots.map(q => question('slots', q)).join('') + '</div>' +
+    Object.keys(NIHONGO_SLOTS).map(tid => { const f = fills(tid);
+      return `<div class="grp"><h3>${esc(strip(BY_ID[tid].ja))} <span class="count"><span class="gcount"></span>${esc(BY_ID[tid].en)}</span>${bulk}</h3>` +
+        f.map(x => item(x.id, 'slots', `${x.ja} = ${x.en}`,
+          `<div class="main"><span>${partsHTML(x.parts)}</span><span class="en">${esc(x.en)}</span><span class="meta">${tags([x.filler.src === 'new' && [x.filler.tags.join(', ')]])}</span></div>`)).join('') + '</div>'; }).join(''));
+  // 7. Grammar notes (the popup)
+  const noteBody = n => `<div class="main" style="display:block"><div><b>${esc(n.title)}</b></div><div style="margin:4px 0">${esc(n.body)}</div>`
+    + `<div class="meta" style="display:block">${(n.examples || []).map(([ja, en]) => `<span class="ja" style="font-size:16px">${esc(ja)}</span> ${esc(en)}`).join('<br>')}</div>`
+    + (n.see ? `<div class="meta">${tags(n.see.map(x => 'see ' + x))}</div>` : '') + '</div>';
+  html += section('notes', '7. Grammar notes', 'What the tap-to-explain popup shows for particles, endings and verb forms. <b>Written by Claude, not checked.</b> Check the explanation and the examples.',
+    `<div class="grp"><h3>Particles, endings and set phrases${bulk}</h3>` + Object.entries(NIHONGO_GRAMMAR).map(([id, n]) => item('note:' + id, 'notes', n.title, noteBody(n))).join('') + '</div>'
+    + `<div class="grp"><h3>Verb forms${bulk}</h3>` + Object.entries(NIHONGO_FORMS).map(([id, n]) => item('note:form:' + id, 'notes', n.title, noteBody(n))).join('') + '</div>');
+  const hidden = Object.values(CLAUDE_HIDDEN).reduce((a, b) => a + b, 0);
+  html = `<div class="banner"><b>Claude's first pass (${CLAUDE_DATE}):</b> ${SHOW_CLAUDE ? 'showing everything; items Claude found fine are tagged.' :
+    `${hidden} items looked right and are hidden. What's left needs you: the questions, and items with a reason in pink.`}
+    Claude checked the Japanese, English, word type and verb group, <b>not</b> that they match the book.
+    <button class="bulk" id="showClaude">${SHOW_CLAUDE ? 'Hide' : 'Show'} Claude-checked</button></div>` + html;
+  document.getElementById('out').innerHTML = html;
+  applyFilter(); counts();
+}
+
+// ---------- Interaction ----------
+const out = document.getElementById('out');
+const setMark = (id, patch) => { MARKS = load(); const m = {...(MARKS[id] || {}), ...patch, t: new Date().toISOString()};
+  if (!m.mark) delete m.mark; if (!m.note) delete m.note;
+  if (!m.mark && !m.note) delete MARKS[id]; else MARKS[id] = m; save(); };
+const paint = el => { const m = MARKS[el.dataset.id] || {};
+  el.classList.toggle('good', m.mark === 'good'); el.classList.toggle('bad', m.mark === 'bad');
+  el.querySelector('.g').classList.toggle('on', m.mark === 'good'); el.querySelector('.b').classList.toggle('on', m.mark === 'bad');
+  el.querySelector('.n').classList.toggle('on', !!m.note); };
+out.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'showAppr') { SHOW_APPROVED = !SHOW_APPROVED; render(); return; }
+  if (b.id === 'showClaude') { SHOW_CLAUDE = !SHOW_CLAUDE; render(); return; }
+  if (b.hasAttribute('data-bulk')) {   // two clicks: arm, then confirm
+    if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Click again to confirm'; setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Mark the rest good'; }, 3000); return; }
+    b.closest('.grp').querySelectorAll('.item[data-id]:not(.hidden)').forEach(el => { const m = MARKS[el.dataset.id] || {}; if (!m.mark) { setMark(el.dataset.id, {mark: 'good'}); paint(el); } });
+    b.classList.remove('armed'); b.textContent = 'Mark the rest good'; counts(); applyFilter(); return;
+  }
+  const el = b.closest('.item'); if (!el) return; const id = el.dataset.id, m = MARKS[id] || {};
+  if (b.dataset.act === 'note') { const ta = el.querySelector('textarea'); ta.classList.toggle('hidden'); if (!ta.classList.contains('hidden')) ta.focus(); return; }
+  setMark(id, {mark: m.mark === b.dataset.act ? '' : b.dataset.act}); paint(el); counts(); applyFilter();
+});
+out.addEventListener('input', e => { if (!e.target.matches('textarea.note')) return; const el = e.target.closest('.item');
+  setMark(el.dataset.id, {note: e.target.value.trim() ? e.target.value : ''}); paint(el); counts(); });
+
+let FILTER = 'all';
+document.getElementById('filter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  FILTER = b.dataset.f; document.querySelectorAll('#filter button').forEach(x => x.classList.toggle('on', x === b)); applyFilter(); });
+document.getElementById('q').addEventListener('input', applyFilter);
+function applyFilter() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  document.querySelectorAll('.item').forEach(el => { const m = el.dataset.id ? MARKS[el.dataset.id] || {} : {mark: 'good'};
+    const ok = FILTER === 'all' || (FILTER === 'todo' && !m.mark) || (FILTER === 'good' && m.mark === 'good') || (FILTER === 'bad' && m.mark === 'bad') || (FILTER === 'note' && m.note);
+    el.classList.toggle('hidden', !ok || (q && !el.dataset.search.toLowerCase().includes(q))); });
+  document.querySelectorAll('.grp').forEach(g => g.classList.toggle('hidden', !g.querySelector('.item:not(.hidden)')));
+}
+function counts() {
+  document.querySelectorAll('.grp').forEach(g => { const c = g.querySelector('.gcount'); if (!c) return;
+    const n = [...g.querySelectorAll('.item[data-id]')].filter(el => !ITEMS[el.dataset.id].auto).length; c.textContent = n ? n + ' to check · ' : 'nothing to check · '; });
+  const all = Object.keys(ITEMS).filter(id => !ITEMS[id].auto || (MARKS[id] && MARKS[id].mark)), done = all.filter(id => MARKS[id] && MARKS[id].mark);
+  const n = k => all.filter(id => MARKS[id] && MARKS[id].mark === k).length, notes = all.filter(id => MARKS[id] && MARKS[id].note).length;
+  document.getElementById('prog').innerHTML = `<b>${done.length}</b> of ${all.length} checked · ${n('good')} good · ${n('bad')} bad · ${notes} notes`;
+  document.querySelectorAll('[data-count]').forEach(c => { const ids = all.filter(id => ITEMS[id].sec === c.dataset.count), h = CLAUDE_HIDDEN[c.dataset.count];
+    c.textContent = `${ids.filter(id => MARKS[id] && MARKS[id].mark).length} / ${ids.length} checked${h ? ` · ${h} hidden (Claude: looks good)` : ''}`; });
+}
+
+// ---------- Notes out, files in and out ----------
+const SEC_TITLES = {words: '1-2. Word list', parts: '3. Phrase parts', new: '4. New words from the phrases', added: '5. Added words', slots: '6. Slot fillers'};
+function notesText() {
+  const all = Object.keys(ITEMS), n = k => all.filter(id => MARKS[id] && MARKS[id].mark === k).length;
+  let s = `# Nihongo review notes (${new Date().toISOString().slice(0, 10)})\n\nChecked ${all.filter(id => MARKS[id] && MARKS[id].mark).length} of ${all.length}: ${n('good')} good, ${n('bad')} bad.\n`;
+  Object.entries(SEC_TITLES).forEach(([sec, title]) => {
+    const ids = all.filter(id => ITEMS[id].sec === sec && MARKS[id] && (MARKS[id].mark === 'bad' || MARKS[id].note));
+    if (!ids.length) return;
+    s += `\n## ${title}\n\n` + ids.map(id => { const m = MARKS[id];
+      return `- ${m.mark === 'bad' ? '✗' : m.mark === 'good' ? '✓' : '·'} \`${id}\` ${ITEMS[id].label}${m.note ? '\n  - ' + m.note.trim().replace(/\n/g, '\n    ') : ''}`; }).join('\n') + '\n';
+  });
+  // Notes on items no longer shown (e.g. approved since): kept, so nothing written is lost
+  const gone = Object.keys(MARKS).filter(id => !ITEMS[id] && (MARKS[id].note || MARKS[id].mark === 'bad'));
+  if (gone.length) s += `\n## Other notes (items not on the page, e.g. approved words marked from the drill)\n\n` + gone.map(id => `- ${MARKS[id].mark === 'bad' ? '✗' : MARKS[id].mark === 'good' ? '✓' : '·'} \`${id}\`${MARKS[id].note ? '\n  - ' + MARKS[id].note.trim().replace(/\n/g, '\n    ') : ''}`).join('\n') + '\n';
+  return s;
+}
+const panel = document.getElementById('panel');
+document.getElementById('copyBtn').onclick = () => { document.getElementById('panelText').value = notesText(); document.getElementById('panelMsg').textContent = ''; panel.classList.remove('hidden'); };
+document.getElementById('panelClose').onclick = () => panel.classList.add('hidden');
+panel.addEventListener('click', e => { if (e.target === panel) panel.classList.add('hidden'); });
+document.getElementById('panelCopy').onclick = async () => { const ta = document.getElementById('panelText');
+  try { await navigator.clipboard.writeText(ta.value); document.getElementById('panelMsg').textContent = 'Copied. Paste it into the chat.'; }
+  catch (e) { ta.select(); document.getElementById('panelMsg').textContent = 'Selected: press Cmd/Ctrl+C to copy.'; } };
+document.getElementById('saveBtn').onclick = () => { const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(MARKS, null, 1)], {type: 'application/json'}));
+  a.download = `nihongo-review-${new Date().toISOString().slice(0, 10)}.json`; a.click(); };
+document.getElementById('loadBtn').onclick = () => document.getElementById('loadFile').click();
+document.getElementById('loadFile').onchange = e => { const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { Object.assign(MARKS, JSON.parse(t)); save(); render(); }); e.target.value = ''; };
+const clearBtn = document.getElementById('clearBtn');
+clearBtn.onclick = () => { if (!clearBtn.dataset.armed) { clearBtn.dataset.armed = 1; clearBtn.textContent = 'Click again to clear everything';
+    setTimeout(() => { delete clearBtn.dataset.armed; clearBtn.textContent = 'Clear all'; }, 3000); return; }
+  MARKS = {}; save(); delete clearBtn.dataset.armed; clearBtn.textContent = 'Clear all'; render(); };
+
+render();
+</script>
+</body>
+</html>
