@@ -1,6 +1,6 @@
 # Nihongo Drill: plan and decisions
 
-**Status: BUILT and merged** (PR #5). 355 cards in 12 groups from Classes 1-8 of the book. Sections 1-8 describe the app as built; section 9 records the decisions made along the way; section 11 has new ideas, and section 12 is the plan for the next build (phrases first, with explanations). Smaller open items are tracked in `src/kana-drill/ROADMAP.md` under Nihongo Drill.
+**Status: BUILT and merged** (PR #5). 355 cards in 12 groups from Classes 1-8 of the book. **The phrases-first build (section 12) is in progress on branch `nihongo-phrases`, PR #6 (open):** Phrases mode, the coloured gloss, tap to explain, the review page, in-app Feedback, and 33 Daily life phrases (not from the book). Sections 1-8 describe the first app as built; section 9 records the decisions made along the way; section 11 has new ideas, and section 12 is the plan and progress for the phrases-first build. Smaller open items are tracked in `src/kana-drill/ROADMAP.md` under Nihongo Drill.
 
 ## 1. Concept
 
@@ -182,12 +182,12 @@ Covers 11b and 11c, plus the part of 11a that colours the gloss. Decided in Q&A 
 
 ### Phrase content
 
-3. **Book only, for now.** No phrases written by Claude. (Exception, decided later: words added to fill the travel templates, see 7a.) The source is the book's 27 phrases. More may come from later scans of the book's lessons.
+3. **Book only, for now.** No phrases written by Claude. (Exceptions, decided later: words added to fill the travel templates, see 7a; and the 33 **Daily life** phrases, groups `l1`-`l8`, added 2026-12-26 at your request, see "Daily life phrases" below.) The source is the book's 27 phrases. More may come from later scans of the book's lessons.
 4. **Templates fill their slot with book words.** Many book phrases have a ～ slot (～に します, ～で かいました, ～に すんでいます, ～ください, ～ばんせん, ～いき, ～じん, ～さい). Each template lists the kinds of word that fit (for example foods for ～に します, shops and places for ～で かいました, wards for ～に すんでいます). Every pairing it allows is checked to make sense.
 5. **The template is the card; the slot changes.** Each template is one card in the deck. Each time it's shown, a different fitting word fills the slot. Stats are kept for the template and for each slot word.
 6. **Words that fit no template** (for example most vegetables and classroom items) stay in Words review only. The Study page lists the words with no phrase yet, as a to-do for later scans.
 7. **Aim:** every word appears in at least one phrase, and common words in two or three, as the book's material allows.
-7a. **Slot fillers** (build step 2, in `phrases.js` as `NIHONGO_SLOTS`; 9 templates, 128 filled phrases):
+7a. **Slot fillers** (build step 2, in `phrases.js` as `NIHONGO_SLOTS`; 9 book templates, 128 filled phrases; with the 3 Daily life templates, 12 templates and 165 filled phrases):
     - ～に します and ～ください: foods and drinks, the set, single item, spoon, chopsticks; ください also takes ひとつ-とお. Raw meats (ぎゅうにく, ぶたにく, とりにく) are left out: they moved to a new topic, "groceries" (Shopping theme).
     - ～に すんでいます: the ten Sapporo wards (+ く), and kinds of home (アパート, マンション, いっこだて, りょう).
     - ～で かいました: places (station, post office, and the added shops コンビニ and スーパー) with で meaning "at", and ways to pay (credit card, Suica) with で meaning "with". The gloss of で changes with the filler.
@@ -195,6 +195,7 @@ Covers 11b and 11c, plus the part of 11a that colours the gloss. Decided in Q&A 
     - ～せん, ～ばんせん, ～いき: filled with words **not from the book**, tagged `added`: the three Sapporo subway lines, the numbers 1-10, and stations and terminals (Sapporo, the subway termini, New Chitose Airport, Teine, and JR destinations in and around Sapporo: Hoshimi, Ishikari-Tobetsu, Ebetsu, Kitahiroshima, Chitose, Otaru, Iwamizawa, Tomakomai, Asahikawa).
     - ～じん: filled with eight added countries (にほん, アメリカ, イギリス, オーストラリア, カナダ, ちゅうごく, かんこく, フランス).
     - Filled phrases keep the book's spacing (カレーに します).
+    - Daily life: ～は どこですか (8 places), ～を ひとつ ください (foods and drinks), つぎは ～です (9 subway stations, with the added おおどおり and すすきの).
 
 ### Phrase card
 
@@ -231,8 +232,13 @@ Covers 11b and 11c, plus the part of 11a that colours the gloss. Decided in Q&A 
 2. Templates: slot types and the allowed fillers (for you to check).
 3. Phrases / Words modes and the phrase card with its gloss and colour. **Done (2026-12-25):** a Phrases / Words toggle in the header (Phrases by default; phrases are picked by class); templates fill their slot afresh each showing; Reveal shows the English, then each part coloured by role with its gloss and a legend; Study and Settings follow the deck. Words review includes the new and added words from `phrases.js`. Shared-core changes: `back.subHtml` and `setSettings(patch)`. Per-slot-word stats wait for step 5.
 4. `grammar.js` notes for the particles and forms used in Classes 1-8 (for you to check), then the popup. **Started (2026-12-25):** 17 notes and 6 form notes written (unchecked); after Reveal, tapping a part of the gloss opens a popup with the part's role and meaning here, its word card, its form note and its grammar note (with "see also" links). `check-phrases.cjs` checks every link and form has a note. Study page: an "i" on each tile opens the phrase (its gloss, tap a part to go into it, and its fill-ins) or the word (and the phrases it's in). Words review: Explain after Reveal, the same word view. Still to do: the popup before Reveal (counts as Try again); the sentence-pattern modal.
+   **Review tools (2026-12-25 to 12-26):** `review.html` lists everything to check, with ✓ / ✗ / note and Copy notes. A **Feedback** button on the drill card after Reveal marks that card the same way; it uses the same store and ids (`phrase:`, `fill:`, `word:`), so marks show in both. When Claude acts on a note or ✗, it records the item in `review-done.js` instead of deleting the note: the review page greys it out and Copy notes leaves it out; changing the note opens it again.
 5. Linked Weak spots, and the Study page's "no phrase yet" list.
-6. Test, roadmap, PR.
+6. Test, roadmap, PR. **PR #6 opened (2026-12-26)** with steps 1-4 so far; it deploys when merged.
+
+### Daily life phrases (added 2026-12-26)
+
+33 phrases for living in Sapporo, **not from the book**, written by Claude: groups `l1`-`l8` in `data.js` (Life: help, greetings, konbini, restaurant, rubbish, snow, subway, doctor), tagged `life`. Their parts, 34 new words (two of them stations, tagged `added`) and three templates (～は どこですか, ～を ひとつ ください, つぎは ～です) are in `phrases.js`. The polite お is split off their verbs, as in the book's phrases (お·もち, お·きまり, お·つけします; decided 2026-12-26). There are 10 new grammar notes (は, が, の, から "because", greetings, しつれいします, めいさま) and 4 new forms (ません, the dictionary form, ない, the "can" form) in `grammar.js`. Settings shows them as a "Daily life" block next to Classes. On the review page they're never hidden as "Claude: looks good". Checked so far: the phrase cards (31 of 32 good; the bad one replaced, and しつれいします added). Their parts, new words, filled phrases and notes are still to check (REVIEW.md section 8).
 
 ### Still open
 

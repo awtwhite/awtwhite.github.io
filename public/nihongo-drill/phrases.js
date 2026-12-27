@@ -19,13 +19,16 @@
  *            de-place    a grammar note (grammar.js, to be written in build step 4)
  *            empty for a slot (what fills it is build step 2)
  *   form   verbs and です only: the form used, for the "forms" popup
- *            masu, mashita, te-imasu, te (て form), o-desu (honorific お～です), o-shimasu (humble お～します)
+ *            masu, masen (not), mashita, te-imasu, te (て form), plain (dictionary form), nai (plain "not"), potential (can do), o-desu (honorific お～です), o-shimasu (humble お～します)
+ *
+ * Groups l1-l8 (Daily life) are NOT from the book: written by Claude (2026-12-26), please check them too.
  *
  * Choices made (please check):
  *   - Verbs stay one part with their ending (かいました, すんでいます); the ending is explained by the form,
  *     not split into its own coloured part.
- *   - The polite お is split off only where the word is used without it too: お·いくつ, (お)·ひさしぶり.
- *     In おねがい, おめしあがり and おつけします it stays attached (and the form note explains お～です / お～します).
+ *   - The polite お is split off where the word is used without it too: お·いくつ, (お)·ひさしぶり, お·はし, and the
+ *     verbs in お～です / お～します (お·めしあがり, お·つけします, お·もち, お·きまり; decided 2026-12-26). It stays
+ *     attached in おねがい, where it is part of the word.
  *   - か and ね at the end are particles (role p), with their own notes.
  *   - いらっしゃいませ is kept whole (exp): splitting it (honorific "come" + polite command) isn't useful at this level.
  *   - Suffix-like book cards (～じん, ～さい, ～せん, ～ばんせん, ～いき, ～ください) link to grammar notes, not new word
@@ -68,7 +71,8 @@ const NIHONGO_PHRASE_PARTS = `
 @c1:こちらでおめしあがりですか
 こちら | here (polite) | n | c7:こちら |
 で | at (where it happens) | p | de-place |
-おめしあがり | eating (honorific) | v | +めしあがります | o-desu
+お | (honorific) | pre | o-prefix |
+めしあがり | eating | v | +めしあがります | o-desu
 です | is it | cop | desu | masu
 か | ? (question) | p | ka |
 
@@ -143,7 +147,8 @@ const NIHONGO_PHRASE_PARTS = `
 です | it is | cop | desu | masu
 
 @c7:おつけしますか
-おつけします | (shall I) add (it for you) | v | +つけます | o-shimasu
+お | (humble: for you) | pre | o-prefix |
+つけします | (shall I) add (it) | v | +つけます | o-shimasu
 か | ? (question) | p | ka |
 
 @c7:だいじょうぶです
@@ -153,6 +158,192 @@ const NIHONGO_PHRASE_PARTS = `
 @c7:タッチしてください
 タッチして | touch (and...) | v | +タッチします | te
 ください | please | v | kudasai |
+
+@l1:もう いちどおねがいします
+もう | again, more | adv | +もう |
+いちど | one time | n | +いちど |
+おねがい | a request | n | +おねがい |
+します | (I) make | v | +します | masu
+
+@l1:ゆっくりおねがいします
+ゆっくり | slowly | adv | +ゆっくり |
+おねがい | a request | n | +おねがい |
+します | (I) make | v | +します | masu
+
+@l1:わかりません
+わかりません | (I) don't understand | v | +わかります | masen
+
+@l1:えいごをはなせますか
+えいご | English (the language) | n | +えいご |
+を | (marks what is acted on) | p | wo |
+はなせます | (can you) speak | v | c4:はなします | potential
+か | ? (question) | p | ka |
+
+@l1:～は どこですか
+～ | (a place) | slot | |
+は | as for (the topic) | p | wa |
+どこ | where | n | c3:どこ |
+です | is it | cop | desu | masu
+か | ? (question) | p | ka |
+
+@l2:おはようございます
+おはようございます | good morning (polite) | exp | ohayou |
+
+@l2:しつれいします
+しつれい | a rudeness | adj-na | +しつれい |
+します | (I) do | v | +します | masu
+
+@l2:おつかれさまです
+おつかれさま | (you must be) tired: thanks for your work | exp | otsukaresama |
+です | it is | cop | desu | masu
+
+@l2:よろしくおねがいします
+よろしく | kindly, well | adv | +よろしく |
+おねがい | a request | n | +おねがい |
+します | (I) make | v | +します | masu
+
+@l2:いってきます
+いって | go (and) | v | +いきます | te
+きます | come (back) | v | +きます | masu
+
+@l2:いってらっしゃい
+いってらっしゃい | go, and come back | exp | ittekimasu |
+
+@l2:ただいま
+ただいま | (I'm back) just now | exp | tadaima |
+
+@l2:おかえりなさい
+おかえりなさい | welcome back | exp | tadaima |
+
+@l3:ポイントカードはおもちですか
+ポイントカード | point card | n | +ポイントカード |
+は | as for (the topic) | p | wa |
+お | (honorific) | pre | o-prefix |
+もち | having | v | c4:もちます | o-desu
+です | is it | cop | desu | masu
+か | ? (question) | p | ka |
+
+@l3:ふくろはごりようですか
+ふくろ | a bag | n | +ふくろ |
+は | as for (the topic) | p | wa |
+ご | (polite) | pre | o-prefix |
+りよう | use | n | +りよう |
+です | is it | cop | desu | masu
+か | ? (question) | p | ka |
+
+@l3:レシートはいりますか
+レシート | the receipt | n | +レシート |
+は | as for (the topic) | p | wa |
+いります | (do you) need | v | +いります | masu
+か | ? (question) | p | ka |
+
+@l3:おはしはおつけしますか
+お | (polite) | pre | o-prefix |
+はし | chopsticks | n | c7:はし |
+は | as for (the topic) | p | wa |
+お | (humble: for you) | pre | o-prefix |
+つけします | (shall I) add (them) | v | +つけます | o-shimasu
+か | ? (question) | p | ka |
+
+@l3:いじょうでよろしいですか
+いじょう | the above: that's all | n | +いじょう |
+で | with (that) | p | de-means |
+よろしい | all right (polite) | adj-i | +よろしい |
+です | is it | cop | desu | masu
+か | ? (question) | p | ka |
+
+@l4:なんめいさまですか
+なん | how many | n | +なん |
+めいさま | people (polite counter) | suf | meisama |
+です | is it | cop | desu | masu
+か | ? (question) | p | ka |
+
+@l4:ごちゅうもんはおきまりですか
+ご | (polite) | pre | o-prefix |
+ちゅうもん | order | n | +ちゅうもん |
+は | as for (the topic) | p | wa |
+お | (honorific) | pre | o-prefix |
+きまり | decided | v | +きまります | o-desu
+です | is it | cop | desu | masu
+か | ? (question) | p | ka |
+
+@l4:おかいけいはごいっしょですか
+お | (polite) | pre | o-prefix |
+かいけい | the bill | n | +かいけい |
+は | as for (the topic) | p | wa |
+ご | (polite) | pre | o-prefix |
+いっしょ | together | n | +いっしょ |
+です | is it | cop | desu | masu
+か | ? (question) | p | ka |
+
+@l4:～を ひとつください
+～ | (food or drink) | slot | |
+を | (marks what is acted on) | p | wo |
+ひとつ | one (thing) | n | n1:ひとつ |
+ください | please (give me) | v | kudasai |
+
+@l5:もえる ゴミ
+もえる | that burns | v | +もえます | plain
+ゴミ | rubbish | n | +ゴミ |
+
+@l5:もえない ゴミ
+もえない | that doesn't burn | v | +もえます | nai
+ゴミ | rubbish | n | +ゴミ |
+
+@l5:ゴミの ひはいつですか
+ゴミ | rubbish | n | +ゴミ |
+の | 's, of | p | no |
+ひ | day | n | +ひ |
+は | as for (the topic) | p | wa |
+いつ | when | n | +いつ |
+です | is it | cop | desu | masu
+か | ? (question) | p | ka |
+
+@l6:さむいですね
+さむい | cold | adj-i | +さむい |
+です | (polite) | cop | desu | masu
+ね | isn't it | p | ne |
+
+@l6:ゆきがふっていますね
+ゆき | snow | n | +ゆき |
+が | (marks who or what does it) | p | ga |
+ふっています | is falling | v | +ふります | te-imasu
+ね | isn't it | p | ne |
+
+@l6:すべりますからきを つけてください
+すべります | (it) slips | v | +すべります | masu
+から | so, because | p | kara-because |
+き | attention (mind) | n | +き |
+を | (marks what is acted on) | p | wo |
+つけて | attach: keep (your attention on it) | v | +つけます | te
+ください | please | v | kudasai |
+
+@l7:つぎは ～です
+つぎ | next | n | c6:つぎ |
+は | as for (the topic) | p | wa |
+～ | (a station) | slot | |
+です | is | cop | desu | masu
+
+@l7:ドアがしまります
+ドア | the doors | n | c4:ドア |
+が | (marks who or what does it) | p | ga |
+しまります | (are) closing | v | +しまります | masu
+
+@l7:ごちゅういください
+ご | (polite) | pre | o-prefix |
+ちゅうい | care, caution | n | +ちゅうい |
+ください | please (take) | v | kudasai |
+
+@l8:どう しましたか
+どう | how, what | adv | +どう |
+しました | (it) did: happened | v | +します | mashita
+か | ? (question) | p | ka |
+
+@l8:ほけんしょうはありますか
+ほけんしょう | health insurance card | n | +ほけんしょう |
+は | as for (the topic) | p | wa |
+あります | (do you) have | v | c2:あります | masu
+か | ? (question) | p | ka |
 `;
 
 /*
@@ -227,6 +418,48 @@ const NIHONGO_NEW_WORDS = `
 けっこう|fine; enough (no, thank you)|conversation|w||adj-na|phrase
 だいじょうぶ|all right, OK|conversation|w||adj-na|phrase
 タッチします|touch (a card on a reader)|verbs|w|3|verb|phrase
+@l1
+もう|again; more; already|conversation|w||adverb|phrase
+いちど|once, one time|frequency|w||noun|phrase
+ゆっくり|slowly|conversation|w||adverb|phrase
+わかります|understand|verbs|w|1|verb|phrase
+えいご|English (language)|language|w||noun|phrase
+@l2
+よろしく|kindly, well (please treat me well)|greetings|w||adverb|phrase
+いきます|go|verbs|w|1|verb|phrase
+きます|come|verbs|w|3|verb|phrase
+@l3
+ポイントカード|point card (shop loyalty card)|shopping|w||noun|phrase
+ふくろ|bag|shopping|w||noun|phrase
+りよう|use|shopping|w||noun|phrase
+レシート|receipt|shopping|w||noun|phrase
+いります|need|verbs|w|1|verb|phrase
+いじょう|the above; that's all|shopping|w||noun|phrase
+よろしい|good, all right (polite)|conversation|w||adj-i|phrase
+@l4
+ちゅうもん|order (food)|restaurant|w||noun|phrase
+きまります|be decided|verbs|w|1|verb|phrase
+かいけい|the bill, paying|restaurant|w||noun|phrase
+いっしょ|together|conversation|w||noun|phrase
+@l5
+もえます|burn|verbs|w|2|verb|phrase
+ゴミ|rubbish, garbage|rubbish|w||noun|phrase
+ひ|day|time|w||noun|phrase
+いつ|when|time|w||noun|phrase
+@l6
+さむい|cold (weather)|weather|w||adj-i|phrase
+ゆき|snow|weather|w||noun|phrase
+ふります|fall (rain, snow)|weather|w|1|verb|phrase
+すべります|slip; be slippery|verbs|w|1|verb|phrase
+き|mind, attention (as in きを つけて)|conversation|w||noun|phrase
+@l7
+しまります|close (by itself)|verbs|w|1|verb|phrase
+ちゅうい|care, caution|travel|w||noun|phrase
+おおどおり|Odori (station)|travel|w||noun|added,sapporo
+すすきの|Susukino (station)|travel|w||noun|added,sapporo
+@l8
+どう|how, what way|conversation|w||adverb|phrase
+ほけんしょう|health insurance card|health|w||noun|phrase
 `;
 
 /*
@@ -332,5 +565,23 @@ const NIHONGO_SLOTS = {
     say: {'c6:あさぶ': 'Asabu', 'c6:まこまない': 'Makomanai', 'c6:みやのさわ': 'Miyanosawa', 'c6:しんさっぽろ': 'Shin-Sapporo',
           'c6:さかえまち': 'Sakaemachi', 'c6:ふくずみ': 'Fukuzumi', 'c1:ていね': 'Teine',
           'c6:ほしみ': 'Hoshimi', 'c6:いしかりとうべつ': 'Ishikari-Tobetsu', 'c6:えべつ': 'Ebetsu', 'c6:きたひろしま': 'Kitahiroshima', 'c6:ちとせ': 'Chitose', 'c6:おたる': 'Otaru', 'c6:いわみざわ': 'Iwamizawa', 'c6:とまこまい': 'Tomakomai', 'c6:あさひかわ': 'Asahikawa'},
+  },
+  'l1:～は どこですか': {
+    en: 'Where is {x}?',
+    groups: [{words: ['c2:トイレ', 'c2:えき', 'c2:バスてい', 'c6:ぎんこう', 'c6:ゆうびんきょく', 'c6:びょういん', 'c2:コンビニ', 'c2:スーパー']}],
+    say: {'c2:トイレ': 'the toilet', 'c2:えき': 'the station', 'c2:バスてい': 'the bus stop', 'c6:ぎんこう': 'the bank',
+          'c6:ゆうびんきょく': 'the post office', 'c6:びょういん': 'the hospital', 'c2:コンビニ': 'the convenience store', 'c2:スーパー': 'the supermarket'},
+  },
+  'l4:～を ひとつください': {
+    en: 'One {x}, please',
+    groups: [{topics: ['food', 'drinks']}],
+    say: {'c3:おちゃ': 'green tea', 'c1:なまビール': 'draft beer', 'c7:おにぎり': 'rice ball',
+          'c7:こんぶ': 'kelp rice ball', 'c7:たらこ': 'cod roe rice ball', 'c7:うめ': 'plum rice ball'},
+  },
+  'l7:つぎは ～です': {
+    en: 'Next is {x}',
+    groups: [{words: ['c6:さっぽろ', 'l7:おおどおり', 'l7:すすきの', 'c6:あさぶ', 'c6:まこまない', 'c6:みやのさわ', 'c6:しんさっぽろ', 'c6:さかえまち', 'c6:ふくずみ']}],
+    say: {'c6:さっぽろ': 'Sapporo', 'l7:おおどおり': 'Odori', 'l7:すすきの': 'Susukino', 'c6:あさぶ': 'Asabu', 'c6:まこまない': 'Makomanai',
+          'c6:みやのさわ': 'Miyanosawa', 'c6:しんさっぽろ': 'Shin-Sapporo', 'c6:さかえまち': 'Sakaemachi', 'c6:ふくずみ': 'Fukuzumi'},
   },
 };

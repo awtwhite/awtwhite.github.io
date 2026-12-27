@@ -81,6 +81,9 @@ h3 .count{font-weight:600}
 .acts button.g.on{background:var(--good);border-color:var(--good);color:#fff}
 .acts button.b.on{background:var(--bad);border-color:var(--bad);color:#fff}
 .acts button.n.on{border-color:var(--accent);color:var(--accent)}
+.item.done{opacity:.6;border-style:dotted}
+.donenote{margin-top:6px;font-size:13px;font-weight:700;color:var(--good);line-height:1.4}
+.donenote::before{content:'✓ Done: '}
 textarea.note{display:block;width:100%;margin-top:8px;font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:58px;resize:vertical}
 
 /* Phrase parts */
@@ -113,7 +116,7 @@ table.pt-t .lk{color:var(--muted);font-size:12.5px}
   <span class="prog" id="prog"></span>
   <div class="tools">
     <div class="seg" id="filter">
-      <button data-f="all" class="on">All</button><button data-f="todo">To review</button><button data-f="good">Good</button><button data-f="bad">Bad</button><button data-f="note">Has note</button>
+      <button data-f="all" class="on">All</button><button data-f="todo">To review</button><button data-f="good">Good</button><button data-f="bad">Bad</button><button data-f="note">Has note</button><button data-f="done">Done</button>
     </div>
     <input type="search" id="q" placeholder="Search Japanese or English">
     <button class="tbtn" id="copyBtn">Copy notes</button>
@@ -126,7 +129,8 @@ table.pt-t .lk{color:var(--muted);font-size:12.5px}
 
 <div class="wrap">
   <p class="intro">Mark each item <b>✓ good</b> or <b>✗ bad</b>, and use <b>✎</b> to suggest a change. Marks are saved in this browser as you go.
-  When you're done, <b>Copy notes</b> gives a list of everything marked bad or with a note, to paste back to Claude. <b>Save file</b> / <b>Load file</b> move your marks to another browser.
+  When you're done, <b>Copy notes</b> gives a list of everything marked bad or with a note, to paste back to Claude.
+  Once Claude has made a change, it marks that item <b>Done</b> (greyed out, and left out of Copy notes). Edit the note or the mark to open it again. <b>Save file</b> / <b>Load file</b> move your marks to another browser.
   Items are keyed by their card id, so marks survive edits to the English or the order. Same sections as <code>src/nihongo-drill/REVIEW.md</code>.</p>
   <div class="legend" id="legend"></div>
   <div id="out"></div>
@@ -141,6 +145,7 @@ table.pt-t .lk{color:var(--muted);font-size:12.5px}
 <script src="data.js"></script>
 <script src="phrases.js"></script>
 <script src="grammar.js"></script>
+<script src="review-done.js"></script>
 <script>
 // ---------- Data ----------
 const strip = s => s.split('·').join('');
@@ -203,7 +208,8 @@ const NEEDS_YOU = {
   'word:c2:コンビニ': 'Added for ～で かいました (2026-12-25). Right word and English?',
   'word:c2:スーパー': 'Added for ～で かいました (2026-12-25). Right word and English?',
 };
-const claudeOk = id => !id.startsWith('q:') && !id.startsWith('note:') && !NEEDS_YOU[id];   // Claude's own notes always need you
+// Claude's own notes, and the Daily life groups (l1-l8, not from the book, 2026-12-26), always need you
+const claudeOk = id => !id.startsWith('q:') && !id.startsWith('note:') && !/^(word|phrase|fill):l\d/.test(id) && !NEEDS_YOU[id];
 let SHOW_CLAUDE = false;
 
 // Deliberate changes and questions (REVIEW.md), shown as their own items
@@ -215,7 +221,7 @@ const QUESTIONS = {
   ],
   parts: [
     ['verb-endings', 'Verb endings stay attached (かいました is one part; the forms popup explains ました). Or split them into their own parts?'],
-    ['o-prefix', 'The polite お is split off only where the word is used without it too (お·いくつ, (お)·ひさしぶり); it stays attached in おねがい, おめしあがり, おつけします.'],
+    ['o-prefix', 'The polite お is split off where the word is used without it too (お·いくつ, (お)·ひさしぶり), and in お～です / お～します verbs (お·めしあがり, お·つけします, お·もち, お·きまり). It stays attached in おねがい.'],
     ['irasshaimase', 'いらっしゃいませ is kept whole, not split into its grammar.'],
     ['suffix-links', 'Suffix cards (～じん, ～さい, ～せん, ～ばんせん, ～いき, ～ください) link to grammar notes, not to new word cards.'],
   ],
@@ -276,17 +282,17 @@ const partsTable = parts => '<table class="pt-t">' + parts.map(p =>
 const tags = list => list.filter(Boolean).map(t => Array.isArray(t) ? `<span class="tag hl">${esc(t[0])}</span>` : `<span class="tag">${esc(t)}</span>`).join('');
 
 function item(id, sec, label, body, opts = {}) {
-  const m = MARKS[id] || {}, auto = claudeOk(id) && m.mark !== 'bad' && !m.note;
+  const m = MARKS[id] || {}, auto = claudeOk(id) && m.mark !== 'bad' && !m.note, done = doneOf(id, m);
   if (auto && !SHOW_CLAUDE) { CLAUDE_HIDDEN[sec] = (CLAUDE_HIDDEN[sec] || 0) + 1; return ''; }
   ITEMS[id] = {sec, label, auto};
   const why = NEEDS_YOU[id] ? `<div class="why">${esc(NEEDS_YOU[id])}</div>` : '';
   if (auto) body += `<span class="tag claude">Claude: looks good</span>`;
-  return `<div class="item${opts.q ? ' q' : ''}${auto ? ' auto' : ''}${NEEDS_YOU[id] ? ' flag' : ''}${m.mark ? ' ' + m.mark : ''}" data-id="${esc(id)}" data-search="${esc(label)}">
+  return `<div class="item${opts.q ? ' q' : ''}${auto ? ' auto' : ''}${NEEDS_YOU[id] ? ' flag' : ''}${m.mark ? ' ' + m.mark : ''}${done ? ' done' : ''}" data-id="${esc(id)}" data-search="${esc(label)}">
     <div class="row">${body}<div class="acts">
       <button class="g${m.mark === 'good' ? ' on' : ''}" data-act="good" title="Good" aria-label="Good">✓</button>
       <button class="b${m.mark === 'bad' ? ' on' : ''}" data-act="bad" title="Bad" aria-label="Bad">✗</button>
       <button class="n${m.note ? ' on' : ''}" data-act="note" title="Suggest a change" aria-label="Suggest a change">✎</button></div></div>
-    ${why}<textarea class="note${m.note ? '' : ' hidden'}" placeholder="Suggested change">${esc(m.note || '')}</textarea></div>`;
+    ${why}<div class="donenote${done ? '' : ' hidden'}">${done ? esc(done.what) + ' (' + done.at.slice(0, 10) + ')' : ''}</div><textarea class="note${m.note ? '' : ' hidden'}" placeholder="Suggested change">${esc(m.note || '')}</textarea></div>`;
 }
 const wordBody = (w, extra) => `<div class="main"><span class="ja">${esc(w.ja)}</span><span class="en">${esc(w.en)}</span>
    <span class="meta">${tags([FLAGGED[w.id] && [FLAGGED[w.id]], TYPE_NAME[w.type], w.vg && 'group ' + w.vg, THEME_OF[w.topic] + ' › ' + (NIHONGO_TOPIC_NAMES[w.topic] || w.topic), ...extra])}</span></div>`;
@@ -309,7 +315,7 @@ function render() {
     '<div class="grp">' + QUESTIONS.words.map(q => question('words', q)).join('') + '</div>' +
     NIHONGO_GROUPS.filter(g => byGroup[g.id]).map(g => `<div class="grp"><h3>${esc(g.name)} <span class="count"><span class="gcount"></span>${esc(g.blurb)}</span>${bulk}</h3>${byGroup[g.id].map(w => wordRow(w, 'words')).join('')}</div>`).join(''));
   // 3. Phrase parts
-  html += section('parts', '3. Phrase parts', 'The book\'s 27 phrases, split into parts. Hover a part for its gloss; the table gives each part\'s gloss, role, form and what the popup will open.',
+  html += section('parts', '3. Phrase parts', 'The book\'s 27 phrases, and the Daily life phrases (groups "Life: ...", <b>not from the book</b>, written by Claude), split into parts. Hover a part for its gloss; the table gives each part\'s gloss, role, form and what the popup will open.',
     '<div class="grp">' + QUESTIONS.parts.map(q => question('parts', q)).join('') + '</div><div class="grp"><h3>Phrases' + bulk + '</h3>' +
     Object.keys(PARTS).map(pid => { const w = BY_ID[pid];
       return item('phrase:' + pid, 'parts', `${strip(w.ja)} = ${w.en}`,
@@ -354,7 +360,8 @@ const setMark = (id, patch) => { MARKS = load(); const m = {...(MARKS[id] || {})
 const paint = el => { const m = MARKS[el.dataset.id] || {};
   el.classList.toggle('good', m.mark === 'good'); el.classList.toggle('bad', m.mark === 'bad');
   el.querySelector('.g').classList.toggle('on', m.mark === 'good'); el.querySelector('.b').classList.toggle('on', m.mark === 'bad');
-  el.querySelector('.n').classList.toggle('on', !!m.note); };
+  el.querySelector('.n').classList.toggle('on', !!m.note);
+  if (!doneOf(el.dataset.id, m)) { el.classList.remove('done'); el.querySelector('.donenote').classList.add('hidden'); } };   // changed: open again
 out.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'showAppr') { SHOW_APPROVED = !SHOW_APPROVED; render(); return; }
@@ -377,8 +384,8 @@ document.getElementById('filter').addEventListener('click', e => { const b = e.t
 document.getElementById('q').addEventListener('input', applyFilter);
 function applyFilter() {
   const q = document.getElementById('q').value.trim().toLowerCase();
-  document.querySelectorAll('.item').forEach(el => { const m = el.dataset.id ? MARKS[el.dataset.id] || {} : {mark: 'good'};
-    const ok = FILTER === 'all' || (FILTER === 'todo' && !m.mark) || (FILTER === 'good' && m.mark === 'good') || (FILTER === 'bad' && m.mark === 'bad') || (FILTER === 'note' && m.note);
+  document.querySelectorAll('.item').forEach(el => { const m = el.dataset.id ? MARKS[el.dataset.id] || {} : {mark: 'good'}, done = el.dataset.id && doneOf(el.dataset.id, m);
+    const ok = FILTER === 'all' || (FILTER === 'todo' && !m.mark) || (FILTER === 'good' && m.mark === 'good') || (FILTER === 'bad' && m.mark === 'bad' && !done) || (FILTER === 'note' && m.note && !done) || (FILTER === 'done' && done);
     el.classList.toggle('hidden', !ok || (q && !el.dataset.search.toLowerCase().includes(q))); });
   document.querySelectorAll('.grp').forEach(g => g.classList.toggle('hidden', !g.querySelector('.item:not(.hidden)')));
 }
@@ -386,25 +393,26 @@ function counts() {
   document.querySelectorAll('.grp').forEach(g => { const c = g.querySelector('.gcount'); if (!c) return;
     const n = [...g.querySelectorAll('.item[data-id]')].filter(el => !ITEMS[el.dataset.id].auto).length; c.textContent = n ? n + ' to check · ' : 'nothing to check · '; });
   const all = Object.keys(ITEMS).filter(id => !ITEMS[id].auto || (MARKS[id] && MARKS[id].mark)), done = all.filter(id => MARKS[id] && MARKS[id].mark);
-  const n = k => all.filter(id => MARKS[id] && MARKS[id].mark === k).length, notes = all.filter(id => MARKS[id] && MARKS[id].note).length;
-  document.getElementById('prog').innerHTML = `<b>${done.length}</b> of ${all.length} checked · ${n('good')} good · ${n('bad')} bad · ${notes} notes`;
+  const open = id => MARKS[id] && !doneOf(id, MARKS[id]), nDone = Object.keys(MARKS).filter(id => doneOf(id, MARKS[id])).length;
+  const n = k => all.filter(id => MARKS[id] && MARKS[id].mark === k && (k !== 'bad' || open(id))).length, notes = all.filter(id => open(id) && MARKS[id].note).length;
+  document.getElementById('prog').innerHTML = `<b>${done.length}</b> of ${all.length} checked · ${n('good')} good · ${n('bad')} bad · ${notes} notes${nDone ? ` · ${nDone} done` : ''}`;
   document.querySelectorAll('[data-count]').forEach(c => { const ids = all.filter(id => ITEMS[id].sec === c.dataset.count), h = CLAUDE_HIDDEN[c.dataset.count];
     c.textContent = `${ids.filter(id => MARKS[id] && MARKS[id].mark).length} / ${ids.length} checked${h ? ` · ${h} hidden (Claude: looks good)` : ''}`; });
 }
 
 // ---------- Notes out, files in and out ----------
-const SEC_TITLES = {words: '1-2. Word list', parts: '3. Phrase parts', new: '4. New words from the phrases', added: '5. Added words', slots: '6. Slot fillers'};
+const SEC_TITLES = {words: '1-2. Word list', parts: '3. Phrase parts', new: '4. New words from the phrases', added: '5. Added words', slots: '6. Slot fillers', notes: '7. Grammar notes'};
 function notesText() {
   const all = Object.keys(ITEMS), n = k => all.filter(id => MARKS[id] && MARKS[id].mark === k).length;
   let s = `# Nihongo review notes (${new Date().toISOString().slice(0, 10)})\n\nChecked ${all.filter(id => MARKS[id] && MARKS[id].mark).length} of ${all.length}: ${n('good')} good, ${n('bad')} bad.\n`;
   Object.entries(SEC_TITLES).forEach(([sec, title]) => {
-    const ids = all.filter(id => ITEMS[id].sec === sec && MARKS[id] && (MARKS[id].mark === 'bad' || MARKS[id].note));
+    const ids = all.filter(id => ITEMS[id].sec === sec && MARKS[id] && (MARKS[id].mark === 'bad' || MARKS[id].note) && !doneOf(id, MARKS[id]));
     if (!ids.length) return;
     s += `\n## ${title}\n\n` + ids.map(id => { const m = MARKS[id];
       return `- ${m.mark === 'bad' ? '✗' : m.mark === 'good' ? '✓' : '·'} \`${id}\` ${ITEMS[id].label}${m.note ? '\n  - ' + m.note.trim().replace(/\n/g, '\n    ') : ''}`; }).join('\n') + '\n';
   });
   // Notes on items no longer shown (e.g. approved since): kept, so nothing written is lost
-  const gone = Object.keys(MARKS).filter(id => !ITEMS[id] && (MARKS[id].note || MARKS[id].mark === 'bad'));
+  const gone = Object.keys(MARKS).filter(id => !ITEMS[id] && (MARKS[id].note || MARKS[id].mark === 'bad') && !doneOf(id, MARKS[id]));
   if (gone.length) s += `\n## Other notes (items not on the page, e.g. approved words marked from the drill)\n\n` + gone.map(id => `- ${MARKS[id].mark === 'bad' ? '✗' : MARKS[id].mark === 'good' ? '✓' : '·'} \`${id}\`${MARKS[id].note ? '\n  - ' + MARKS[id].note.trim().replace(/\n/g, '\n    ') : ''}`).join('\n') + '\n';
   return s;
 }
